@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Haven Hostel Management
 
-## Getting Started
+A responsive Next.js frontend preview for hostel administrators and students. The current experience uses clearly labeled sample records and client-side form feedback. It does not create accounts, persist changes, or make API requests by default.
 
-First, run the development server:
+## Run locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```powershell
+npm.cmd install
+Copy-Item .env.example .env.local
+npm.cmd run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Set `NEXT_PUBLIC_API_BASE_URL` in `.env.local` once the Python backend is available. The API base URL is intentionally blank until the backend developer provides the contract.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Routes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Area | Pages |
+| --- | --- |
+| Public | `/`, `/auth/register`, `/auth/forgot-password`, `/admin/login`, `/student/login` |
+| Admin | `/admin`, `/admin/profile`, `/admin/change-password`, `/admin/courses`, `/admin/students`, `/admin/rooms`, `/admin/registrations`, `/admin/complaints`, `/admin/feedback` |
+| Student | `/student`, `/student/profile`, `/student/change-password`, `/student/room`, `/student/complaints`, `/student/feedback` |
+| Record flows | Admin list, `/new`, `/[id]`, and `/[id]/edit` pages for courses/students/rooms; detail and status-preview pages for registrations/complaints/feedback |
+| Access states | `/unauthorized`, `/session-expired` |
 
-## Learn More
+## Frontend structure
 
-To learn more about Next.js, take a look at the following resources:
+- `src/app/`: App Router entry points, global layout, and Tailwind stylesheet.
+- `src/components/hostel-app.js`: Role-aware portal, public landing, and page flows.
+- `src/components/ui.jsx`: Reusable accessible controls styled in the shadcn/ui pattern.
+- `src/lib/mock-data.js`: Temporary UI sample records and navigation.
+- `src/lib/api.js`: Backend API client and common HTTP error handling.
+- `src/lib/access.js`: Contract-agnostic route access-state resolver.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Backend integration assumptions
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+No endpoint paths, request/response fields, OAuth flow, or JWT storage mechanism have been assumed. Share the backend contract before wiring forms or sample records to live data. Replace the sample data in `src/lib/mock-data.js` with API responses and call `api.request(path, options)` with paths from that contract. `createApiClient({ getAuthHeaders })` accepts an auth-header provider so token handling can follow the agreed client contract without this frontend selecting a storage strategy.
 
-## Deploy on Vercel
+The backend should define:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- OAuth2 sign-in, sign-out, session/refresh behavior, and token/header handling.
+- Registration, password reset/change, and profile request/response schemas.
+- Admin/student role claims and authorization failures.
+- Course, student, room, registration, complaint, and feedback endpoint paths, schemas, pagination/filtering, and allowed status transitions.
+- Validation-error response format and session-expired behavior.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Until that contract is supplied, all records and form outcomes are preview-only. `/unauthorized` and `/session-expired` are prepared access-state screens; secure route enforcement must use the backend-verified session contract. `resolveRouteAccess` accepts integration-time booleans rather than assuming a session payload shape.
