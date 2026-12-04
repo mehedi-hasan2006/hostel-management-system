@@ -12,13 +12,13 @@
   --amber: #f5eedb;
   --blue: #e5eef4;
   --lavender: #eee9f2;
-  --font-sans: Arial, Helvetica, sans-serif;
+  --font-sans: var(--font-bengali), "Noto Sans Bengali", sans-serif;
 }
 
 @theme inline {
   --color-background: var(--paper);
   --color-foreground: var(--ink);
-  --font-sans: Arial, Helvetica, sans-serif;
+  --font-sans: var(--font-bengali), "Noto Sans Bengali", sans-serif;
 }
 
 * { box-sizing: border-box; }

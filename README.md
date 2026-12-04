@@ -1,6 +1,6 @@
-# Haven Hostel Management
+# নিবাস — হোস্টেল ব্যবস্থাপনা
 
-A responsive Next.js frontend preview for hostel administrators and students. The current experience uses clearly labeled sample records and client-side form feedback. It does not create accounts, persist changes, or make API requests by default.
+বাংলাদেশের হোস্টেল প্রশাসক ও শিক্ষার্থীদের জন্য responsive Next.js frontend preview। বাংলা interface, Noto Sans Bengali web font, এবং বাংলাদেশভিত্তিক নমুনা তথ্য ব্যবহার করা হয়েছে। ফর্মগুলো client-side preview; এগুলো অ্যাকাউন্ট তৈরি, তথ্য সংরক্ষণ বা API request করে না।
 
 ## Run locally
 
@@ -25,6 +25,8 @@ Open [http://localhost:3000](http://localhost:3000). Set `NEXT_PUBLIC_API_BASE_U
 ## Frontend structure
 
 - `src/app/`: App Router entry points, global layout, and Tailwind stylesheet.
+- `src/app/bangladesh-theme.css`: Bangladesh-focused color, typography, responsive layout, and component theme.
+- `src/app/layout.js`: Bengali locale metadata and self-hosted Noto Sans Bengali font setup.
 - `src/components/hostel-app.js`: Role-aware portal, public landing, and page flows.
 - `src/components/ui.jsx`: Reusable accessible controls styled in the shadcn/ui pattern.
 - `src/lib/mock-data.js`: Temporary UI sample records and navigation.

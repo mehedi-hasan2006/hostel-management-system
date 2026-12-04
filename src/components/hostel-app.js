@@ -17,7 +17,7 @@ function Logo({ light = false }) {
   return (
     <Link href="/" className={`brand ${light ? "brand-light" : ""}`}>
       <span className="brand-mark"><Icon name="bed" size={19} /></span>
-      <span>haven<span className="brand-period">.</span></span>
+      <span>নিবাস<span className="brand-period">।</span></span>
     </Link>
   );
 }
@@ -28,6 +28,24 @@ function getStatusTone(status = "") {
   if (["pending", "open", "new", "review"].includes(value)) return "amber";
   if (value.includes("progress") || value === "occupied") return "blue";
   return "neutral";
+}
+
+function statusLabel(status = "") {
+  const labels = {
+    Active: "সক্রিয়",
+    Approved: "অনুমোদিত",
+    Resolved: "সমাধান হয়েছে",
+    Reviewed: "পর্যালোচিত",
+    Available: "খালি",
+    Pending: "অপেক্ষমাণ",
+    Open: "নতুন",
+    New: "নতুন",
+    Review: "পর্যালোচনায়",
+    "In progress": "চলমান",
+    Occupied: "পূর্ণ",
+    Rejected: "বাতিল",
+  };
+  return labels[status] || status;
 }
 
 function AppLink({ href, children, className = "" }) {
@@ -56,31 +74,31 @@ function PublicLanding() {
     <main className="landing">
       <header className="landing-nav">
         <Logo />
-        <nav aria-label="Main navigation">
-          <a href="#why-haven">Why Haven</a>
-          <a href="#for-everyone">For everyone</a>
+        <nav aria-label="প্রধান নেভিগেশন">
+          <a href="#why-haven">নিবাস সম্পর্কে</a>
+          <a href="#for-everyone">কারা ব্যবহার করবেন</a>
         </nav>
         <div className="landing-actions">
-          <AppLink href="/student/login" className="nav-login">Log in</AppLink>
-          <Button href="/auth/register" className="nav-cta">Get started <Icon name="chevron" size={15} /></Button>
+          <AppLink href="/student/login" className="nav-login">লগইন</AppLink>
+          <Button href="/auth/register" className="nav-cta">নিবন্ধন করুন <Icon name="chevron" size={15} /></Button>
         </div>
       </header>
 
       <section className="hero">
         <div className="hero-copy">
-          <div className="hero-tag"><span className="tag-dot" /> A better kind of hostel experience</div>
-          <h1>Good days start<br />with <span>a place</span><br />to belong.</h1>
-          <p>One thoughtful space for the people who make hostel life feel like home — from the first application to the last goodnight.</p>
+          <div className="hero-tag"><span className="tag-dot" /> বাংলাদেশের শিক্ষার্থীদের জন্য ডিজিটাল আবাসন</div>
+          <h1>হলজীবন হোক<br /><span>আরও সহজ,</span><br />আরও আপন।</h1>
+          <p>আসন আবেদন থেকে দৈনন্দিন সেবা—শিক্ষার্থী ও হল প্রশাসনের সব প্রয়োজন এক নির্ভরযোগ্য ঠিকানায়।</p>
           <div className="hero-actions">
-            <Button href="/auth/register" className="button-large">Explore student portal <Icon name="chevron" size={17} /></Button>
-            <Button href="/admin/login" variant="text">Admin sign in <Icon name="arrow" size={15} /></Button>
+            <Button href="/auth/register" className="button-large">শিক্ষার্থী হিসেবে শুরু করুন <Icon name="chevron" size={17} /></Button>
+            <Button href="/admin/login" variant="text">প্রশাসনিক লগইন <Icon name="arrow" size={15} /></Button>
           </div>
           <div className="hero-social">
-            <div className="avatar-stack"><span>AR</span><span>SH</span><span>NK</span><span>+2k</span></div>
-            <div><strong>Made for campus life</strong><small>Every detail, a little more human.</small></div>
+            <div className="avatar-stack"><span>রা</span><span>হো</span><span>কা</span><span>+২k</span></div>
+            <div><strong>শিক্ষার্থীদের কথা ভেবেই তৈরি</strong><small>ক্যাম্পাস জীবনে সহজ সেবা, নিশ্চিন্তে।</small></div>
           </div>
         </div>
-        <div className="hero-art" aria-label="Illustration of a welcoming student residence">
+        <div className="hero-art" aria-label="বাংলাদেশি আবাসিক হলের চিত্র">
           <div className="art-sun" />
           <div className="art-building">
             <div className="building-roof" />
@@ -93,27 +111,27 @@ function PublicLanding() {
           <div className="art-tree tree-left"><i /><b /></div>
           <div className="art-tree tree-right"><i /><b /></div>
           <div className="art-path" />
-          <div className="floating-note note-top"><span className="note-icon"><Icon name="check" size={16} /></span><span><strong>Room confirmed</strong><small>You&apos;re all set, Ariana!</small></span></div>
-          <div className="floating-note note-bottom"><span className="weather-sun">☀</span><span><strong>Feels like home</strong><small>Maple House · Room 204</small></span></div>
-          <div className="art-caption">a little room to grow <span>✳</span></div>
+          <div className="floating-note note-top"><span className="note-icon"><Icon name="check" size={16} /></span><span><strong>আসন বরাদ্দ নিশ্চিত</strong><small>আপনার আবেদন অনুমোদিত হয়েছে</small></span></div>
+          <div className="floating-note note-bottom"><span className="weather-sun">☀</span><span><strong>আপনার আপন ঠিকানা</strong><small>ঢাকা · আবাসিক হল</small></span></div>
+          <div className="art-caption">নতুন স্বপ্নের ঠিকানা <span>✳</span></div>
         </div>
       </section>
 
       <section className="landing-strip" id="why-haven">
-        <p>MORE THAN FOUR WALLS</p>
+        <p>শুধু চার দেয়াল নয়</p>
         <div className="strip-line" />
-        <span>A good place changes everything.</span>
+        <span>ভালো আবাসন বদলে দেয় প্রতিদিন।</span>
       </section>
 
       <section className="features" id="for-everyone">
         <div className="feature-intro">
-          <p className="eyebrow">The whole picture, in one place</p>
-          <h2>Less paperwork.<br /><span>More people.</span></h2>
+          <p className="eyebrow">প্রয়োজনীয় সবকিছু, এক জায়গায়</p>
+          <h2>কাগজপত্র কম।<br /><span>সেবার গতি বেশি।</span></h2>
         </div>
-        <div className="feature-card"><span className="feature-icon feature-peach"><Icon name="people" /></span><h3>For the people who live here</h3><p>Keep your room details, requests, and updates close at hand.</p><AppLink href="/student/login">Student portal <Icon name="arrow" size={14} /></AppLink></div>
-        <div className="feature-card"><span className="feature-icon feature-sage"><Icon name="grid" /></span><h3>For the people who care</h3><p>Manage rooms, registrations, and student needs with ease.</p><AppLink href="/admin/login">Admin workspace <Icon name="arrow" size={14} /></AppLink></div>
+        <div className="feature-card"><span className="feature-icon feature-peach"><Icon name="people" /></span><h3>আবাসিক শিক্ষার্থীদের জন্য</h3><p>নিজের কক্ষ, আবেদন, অভিযোগ ও জরুরি আপডেট—সবসময় হাতের কাছে।</p><AppLink href="/student/login">শিক্ষার্থী পোর্টাল <Icon name="arrow" size={14} /></AppLink></div>
+        <div className="feature-card"><span className="feature-icon feature-sage"><Icon name="grid" /></span><h3>হল প্রশাসনের জন্য</h3><p>শিক্ষার্থী, কক্ষ, নিবন্ধন ও সেবার অনুরোধ সহজে পরিচালনা করুন।</p><AppLink href="/admin/login">প্রশাসনিক পোর্টাল <Icon name="arrow" size={14} /></AppLink></div>
       </section>
-      <footer className="landing-footer"><Logo /><span>Thoughtful hostel living, together.</span><span>© 2025 Haven. A campus home.</span></footer>
+      <footer className="landing-footer"><Logo /><span>আধুনিক আবাসন, আপন ব্যবস্থাপনা।</span><span>© ২০২৬ নিবাস · বাংলাদেশ</span></footer>
     </main>
   );
 }
@@ -122,33 +140,33 @@ function AuthPage({ type, role, notice, setNotice }) {
   const isRegister = type === "register";
   const isForgot = type === "forgot-password";
   const isChange = type === "change-password";
-  const heading = isRegister ? "Make yourself at home." : isForgot ? "Forgot your password?" : isChange ? "A fresh start." : "Welcome back.";
+  const heading = isRegister ? "নতুন অ্যাকাউন্ট খুলুন" : isForgot ? "পাসওয়ার্ড ভুলে গেছেন?" : isChange ? "নতুন পাসওয়ার্ড দিন" : "আবার স্বাগতম";
   const subheading = isRegister
-    ? "Create your student account to get started."
+    ? "শিক্ষার্থী পোর্টালে প্রবেশ করতে নিবন্ধন সম্পন্ন করুন।"
     : isForgot
-      ? "No worries. Enter your email and we’ll help you get back in."
+      ? "আপনার নিবন্ধিত ইমেইল দিন—পুনরুদ্ধারের নির্দেশনা পাঠানো হবে।"
       : isChange
-        ? "Choose a new password for your account."
-        : `Sign in to your ${role === "admin" ? "admin workspace" : "student portal"}.`;
+        ? "আপনার অ্যাকাউন্টের জন্য একটি নতুন পাসওয়ার্ড নির্ধারণ করুন।"
+        : `${role === "admin" ? "হল প্রশাসন" : "শিক্ষার্থী পোর্টালে"} প্রবেশ করুন।`;
 
   function submit(event) {
     event.preventDefault();
     const password = event.currentTarget.elements.namedItem("password");
     const confirmPassword = event.currentTarget.elements.namedItem("confirmPassword");
     if (password && confirmPassword && password.value !== confirmPassword.value) {
-      confirmPassword.setCustomValidity("Passwords do not match.");
+      confirmPassword.setCustomValidity("পাসওয়ার্ড দুটি মিলছে না।");
       confirmPassword.reportValidity();
       confirmPassword.addEventListener("input", () => confirmPassword.setCustomValidity(""), { once: true });
       return;
     }
     setNotice(
       isForgot
-        ? "Your request is ready. Password recovery will be connected when the backend contract is available."
+        ? "অনুরোধটি প্রস্তুত। ব্যাকএন্ড API যুক্ত হলে পাসওয়ার্ড পুনরুদ্ধার চালু হবে।"
         : isRegister
-          ? "Your details look good. Account creation is a preview until the registration API is connected."
+          ? "তথ্যগুলো ঠিক আছে। নিবন্ধন API যুক্ত না হওয়া পর্যন্ত এটি শুধু প্রিভিউ।"
           : isChange
-            ? "Your password form is valid. Password updates are not sent in preview mode."
-            : "Your sign-in form is valid. Authentication is not connected in preview mode.",
+            ? "ফর্মটি সঠিক। প্রিভিউ মোডে পাসওয়ার্ড পরিবর্তন পাঠানো হয় না।"
+            : "লগইন ফর্মটি সঠিক। প্রিভিউ মোডে পরিচয় যাচাই চালু নেই।",
     );
   }
 
@@ -157,35 +175,35 @@ function AuthPage({ type, role, notice, setNotice }) {
       <div className="auth-visual">
         <Logo light />
         <div className="auth-visual-copy">
-          <span className="auth-kicker"><span className="tag-dot" /> A place to belong</span>
-          <h2>Everything<br />feels better<br /><span>when you’re home.</span></h2>
-          <p>A simpler way to make campus living feel a little more like your own.</p>
+          <span className="auth-kicker"><span className="tag-dot" /> আপনার ক্যাম্পাস, আপনার নিবাস</span>
+          <h2>হলজীবন হোক<br />আরও সহজ,<br /><span>আরও আপন।</span></h2>
+          <p>বাংলাদেশের শিক্ষার্থীদের জন্য আবাসন ও হলসেবার সহজ ডিজিটাল অভিজ্ঞতা।</p>
         </div>
         <div className="auth-art-shape"><div className="shape-building"><span /><span /><span /><span /></div><div className="shape-plant">✳</div></div>
         <span className="auth-footnote">HAVEN · A CAMPUS HOME</span>
       </div>
       <div className="auth-panel">
-        {role !== "admin" && <div className="auth-panel-top"><span>{isRegister ? "Already have an account?" : "New to Haven?"}</span><AppLink href={isRegister ? "/student/login" : "/auth/register"}>{isRegister ? "Sign in" : "Create account"}</AppLink></div>}
+        {role !== "admin" && <div className="auth-panel-top">        <span>{isRegister ? "আগে থেকেই অ্যাকাউন্ট আছে?" : "নিবাসে নতুন?"}</span><AppLink href={isRegister ? "/student/login" : "/auth/register"}>{isRegister ? "লগইন" : "নিবন্ধন করুন"}</AppLink></div>}
         <div className="auth-form-wrap">
-          <AppLink href="/" className="back-home"><span>←</span> Back to home</AppLink>
-          <p className="eyebrow">{role === "admin" ? "HAVEN FOR TEAMS" : "YOUR CAMPUS HOME"}</p>
+          <AppLink href="/" className="back-home"><span>←</span> হোমে ফিরে যান</AppLink>
+          <p className="eyebrow">{role === "admin" ? "হল প্রশাসন" : "আপনার ক্যাম্পাস নিবাস"}</p>
           <h1>{heading}</h1>
           <p className="auth-subheading">{subheading}</p>
           {notice && <Notice>{notice}</Notice>}
           <form className="form-stack" onSubmit={submit}>
-            {isRegister && <Field label="Full name" name="name" autoComplete="name" placeholder="Your name" required />}
-            {!isChange && <Field label="Email address" name="email" type="email" autoComplete="email" placeholder="you@campus.edu" required />}
-            {!isForgot && <Field label={isChange ? "Current password" : "Password"} name="password" type="password" autoComplete={isChange ? "current-password" : isRegister ? "new-password" : "current-password"} placeholder="At least 8 characters" minLength={8} required />}
-            {(isRegister || isChange) && <Field label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" placeholder="Enter your password again" minLength={8} required />}
-            {!isRegister && !isForgot && !isChange && <div className="auth-inline"><span className="check-line"><input id="remember" type="checkbox" /> <label htmlFor="remember">Remember me</label></span><AppLink href={role === "admin" ? "/admin/forgot-password" : "/auth/forgot-password"}>Forgot password?</AppLink></div>}
-            <Button type="submit" className="button-full">{isRegister ? "Create student account" : isForgot ? "Send recovery instructions" : isChange ? "Update password" : "Sign in"} <Icon name="chevron" size={16} /></Button>
+            {isRegister && <Field label="পূর্ণ নাম" name="name" autoComplete="name" placeholder="আপনার নাম" required />}
+            {!isChange && <Field label="ইমেইল ঠিকানা" name="email" type="email" autoComplete="email" placeholder="name@university.edu.bd" required />}
+            {!isForgot && <Field label={isChange ? "বর্তমান পাসওয়ার্ড" : "পাসওয়ার্ড"} name="password" type="password" autoComplete={isChange ? "current-password" : isRegister ? "new-password" : "current-password"} placeholder="কমপক্ষে ৮ অক্ষর" minLength={8} required />}
+            {(isRegister || isChange) && <Field label="পাসওয়ার্ড নিশ্চিত করুন" name="confirmPassword" type="password" autoComplete="new-password" placeholder="আবার পাসওয়ার্ড লিখুন" minLength={8} required />}
+            {!isRegister && !isForgot && !isChange && <div className="auth-inline"><span className="check-line"><input id="remember" type="checkbox" /> <label htmlFor="remember">লগইন মনে রাখুন</label></span><AppLink href={role === "admin" ? "/admin/forgot-password" : "/auth/forgot-password"}>পাসওয়ার্ড ভুলে গেছেন?</AppLink></div>}
+            <Button type="submit" className="button-full">{isRegister ? "শিক্ষার্থী নিবন্ধন" : isForgot ? "পুনরুদ্ধার নির্দেশনা পাঠান" : isChange ? "পাসওয়ার্ড পরিবর্তন" : "লগইন"} <Icon name="chevron" size={16} /></Button>
           </form>
           {!isRegister && !isForgot && !isChange && (
-            <div className="role-switch">Signing in as {role === "admin" ? "an admin?" : "a student?"} <AppLink href={role === "admin" ? "/student/login" : "/admin/login"}>Switch portal</AppLink></div>
+            <div className="role-switch">{role === "admin" ? "শিক্ষার্থী?" : "হল প্রশাসক?"} <AppLink href={role === "admin" ? "/student/login" : "/admin/login"}>অন্য পোর্টালে যান</AppLink></div>
           )}
-          {isForgot && <div className="role-switch">Remembered it? <AppLink href="/student/login">Return to sign in</AppLink></div>}
-          {isRegister && <p className="terms-note">By continuing, you agree to follow your hostel’s community guidelines.</p>}
-          <p className="preview-caption">Preview only · No credentials are sent or stored</p>
+          {isForgot && <div className="role-switch">মনে পড়েছে? <AppLink href="/student/login">লগইনে ফিরে যান</AppLink></div>}
+          {isRegister && <p className="terms-note">চালিয়ে গেলে আপনি হলের নিয়মাবলি মেনে চলতে সম্মত হচ্ছেন।</p>}
+          <p className="preview-caption">প্রিভিউ · কোনো পরিচয়তথ্য পাঠানো বা সংরক্ষণ করা হয় না</p>
         </div>
       </div>
     </main>
@@ -196,10 +214,10 @@ function Sidebar({ role, pathname, onClose, hidden }) {
   const items = navItems[role];
   return (
     <aside className="sidebar" aria-hidden={hidden} inert={hidden}>
-      <div className="sidebar-brand"><Logo /><button className="sidebar-close" onClick={onClose} aria-label="Close navigation"><span>×</span></button></div>
-      <div className="workspace-picker"><div className="workspace-avatar">{role === "admin" ? "H" : "M"}</div><div><strong>{role === "admin" ? "Haven House" : "Maple House"}</strong><small>{role === "admin" ? "Residence workspace" : "Student residence"}</small></div><span className="workspace-caret">⌄</span></div>
-      <p className="side-label">{role === "admin" ? "WORKSPACE" : "YOUR SPACE"}</p>
-      <nav className="side-nav" aria-label={`${role} navigation`}>
+      <div className="sidebar-brand"><Logo /><button className="sidebar-close" onClick={onClose} aria-label="নেভিগেশন বন্ধ করুন"><span>×</span></button></div>
+      <div className="workspace-picker"><div className="workspace-avatar">{role === "admin" ? "ন" : "ঢা"}</div><div><strong>শহীদ মিনার হল</strong><small>{role === "admin" ? "হল প্রশাসন" : "আবাসিক শিক্ষার্থী"}</small></div><span className="workspace-caret">⌄</span></div>
+      <p className="side-label">{role === "admin" ? "প্রশাসনিক মেনু" : "আমার আবাসন"}</p>
+      <nav className="side-nav" aria-label={role === "admin" ? "প্রশাসনিক নেভিগেশন" : "শিক্ষার্থী নেভিগেশন"}>
         {items.map((item) => {
           const active = pathname === item.href || (item.href !== `/${role}` && pathname.startsWith(`${item.href}/`));
           return (
@@ -210,11 +228,11 @@ function Sidebar({ role, pathname, onClose, hidden }) {
         })}
       </nav>
       <div className="sidebar-spacer" />
-      <div className="sidebar-help"><div className="help-mark">?</div><strong>Need a hand?</strong><p>We’re here to help you find your way.</p><a href="mailto:hello@haven.example">Get in touch <Icon name="arrow" size={13} /></a></div>
+      <div className="sidebar-help"><div className="help-mark">?</div><strong>সহায়তা প্রয়োজন?</strong><p>হল-সংক্রান্ত সহায়তার জন্য প্রশাসনের সঙ্গে যোগাযোগ করুন।</p><a href="mailto:help@hostel.example">যোগাযোগ করুন <Icon name="arrow" size={13} /></a></div>
       <div className="sidebar-profile">
-        <span className="profile-avatar">{role === "admin" ? "JD" : "AR"}</span>
-        <span className="profile-name"><strong>{role === "admin" ? "Jordan Davis" : "Ariana Rahman"}</strong><small>{role === "admin" ? "Residence admin" : "Student · CSE-24"}</small></span>
-        <Link href={`/${role}/profile`} className="profile-settings" aria-label="Open profile"><Icon name="settings" size={17} /></Link>
+        <span className="profile-avatar">{role === "admin" ? "আ" : "রা"}</span>
+        <span className="profile-name"><strong>{role === "admin" ? "আবদুল করিম" : "নুসরাত রহমান"}</strong><small>{role === "admin" ? "হল প্রশাসক" : "শিক্ষার্থী · CSE-২৪"}</small></span>
+        <Link href={`/${role}/profile`} className="profile-settings" aria-label="প্রোফাইল খুলুন"><Icon name="settings" size={17} /></Link>
       </div>
     </aside>
   );
@@ -232,38 +250,38 @@ function StatCard({ label, value, note, icon, tone, trend }) {
 
 function MiniBars() {
   const heights = [34, 48, 41, 58, 45, 70, 53, 65, 48, 78, 62, 88];
-  return <div className="mini-bars" aria-label="Occupancy trend over the last twelve months">{heights.map((height, index) => <span key={index} style={{ height: `${height}%` }} className={index === 11 ? "bar-current" : ""} />)}</div>;
+  return <div className="mini-bars" aria-label="গত বারো মাসে আসন পূরণের প্রবণতা">{heights.map((height, index) => <span key={index} style={{ height: `${height}%` }} className={index === 11 ? "bar-current" : ""} />)}</div>;
 }
 
 function AdminDashboard() {
   return (
     <>
-      <PageTitle eyebrow="MONDAY, MAY 19, 2025" title="Good morning, Jordan ✳" description="Here’s what’s happening across your residence today." action={<Button href="/admin/students/new"><Icon name="plus" size={16} /> Add a student</Button>} />
-      <div className="preview-strip"><span className="preview-strip-icon">i</span><span><strong>Preview mode.</strong> You’re viewing sample records; changes aren’t sent to a backend.</span><AppLink href="/admin/login">API integration notes <Icon name="arrow" size={13} /></AppLink></div>
+      <PageTitle eyebrow="হল প্রশাসন · আজকের সারসংক্ষেপ" title="স্বাগতম, আবদুল করিম ✳" description="আপনার হলের আজকের কার্যক্রম ও জরুরি আপডেট এক নজরে।" action={<Button href="/admin/students/new"><Icon name="plus" size={16} /> শিক্ষার্থী যোগ করুন</Button>} />
+      <div className="preview-strip"><span className="preview-strip-icon">i</span><span><strong>প্রিভিউ মোড।</strong> নমুনা তথ্য দেখানো হচ্ছে; পরিবর্তন ব্যাকএন্ডে পাঠানো হচ্ছে না।</span><AppLink href="/admin/login">API-র জন্য তথ্য <Icon name="arrow" size={13} /></AppLink></div>
       <div className="stats-grid">
-        <StatCard label="Total residents" value="248" note="vs. last semester" trend="+12%" icon="people" tone="sage" />
-        <StatCard label="Rooms occupied" value="86%" note="of 288 total beds" trend="+4%" icon="bed" tone="peach" />
-        <StatCard label="Open requests" value="12" note="4 need your attention" trend="3 new" icon="message" tone="lavender" />
-        <StatCard label="Registrations" value="18" note="awaiting review" trend="View queue" icon="clipboard" tone="blue" />
+        <StatCard label="মোট আবাসিক" value="২৪৮" note="গত সেমিস্টারের তুলনায়" trend="+১২%" icon="people" tone="sage" />
+        <StatCard label="আসন পূর্ণ" value="৮৬%" note="মোট ২৮৮টি আসনের মধ্যে" trend="+৪%" icon="bed" tone="peach" />
+        <StatCard label="চলমান অভিযোগ" value="১২" note="৪টি জরুরি অনুরোধ" trend="৩টি নতুন" icon="message" tone="lavender" />
+        <StatCard label="নতুন আবেদন" value="১৮" note="পর্যালোচনার অপেক্ষায়" trend="আবেদন দেখুন" icon="clipboard" tone="blue" />
       </div>
       <div className="dashboard-grid">
         <Card className="occupancy-card">
-          <div className="card-heading"><div><p className="eyebrow">RESIDENCE AT A GLANCE</p><h2>Room occupancy</h2></div><button className="select-chip">This semester <span>⌄</span></button></div>
-          <div className="occupancy-numbers"><strong>86<span>%</span></strong><div><Badge tone="green">↗ 4.2%</Badge><small>Compared with last term</small></div></div>
+          <div className="card-heading"><div><p className="eyebrow">হলের সার্বিক চিত্র</p><h2>আসন ব্যবস্থাপনা</h2></div><button className="select-chip">এই সেমিস্টার <span>⌄</span></button></div>
+          <div className="occupancy-numbers"><strong>৮৬<span>%</span></strong><div><Badge tone="green">↗ ৪.২%</Badge><small>আগের সেমিস্টারের তুলনায়</small></div></div>
           <MiniBars />
-          <div className="chart-labels"><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span></div>
+          <div className="chart-labels"><span>জুন</span><span>জুলা</span><span>আগ</span><span>সেপ</span><span>অক্টো</span><span>নভে</span><span>ডিসে</span><span>জানু</span><span>ফেব্রু</span><span>মার্চ</span><span>এপ্রি</span><span>মে</span></div>
         </Card>
         <Card className="attention-card">
-          <div className="card-heading"><div><p className="eyebrow">YOUR TO-DO LIST</p><h2>Needs a little love</h2></div><AppLink href="/admin/complaints" className="subtle-link">See all <Icon name="chevron" size={14} /></AppLink></div>
+          <div className="card-heading"><div><p className="eyebrow">আপনার করণীয়</p><h2>যেসব বিষয়ে নজর দিন</h2></div><AppLink href="/admin/complaints" className="subtle-link">সব দেখুন <Icon name="chevron" size={14} /></AppLink></div>
           <div className="attention-list">
-            <AppLink href="/admin/registrations/g-01" className="attention-item"><span className="attention-icon attention-peach"><Icon name="clipboard" size={17} /></span><span className="attention-text"><strong>Review applications</strong><small>18 students are waiting</small></span><Badge tone="amber">18</Badge></AppLink>
-            <AppLink href="/admin/complaints/h-02" className="attention-item"><span className="attention-icon attention-blue"><Icon name="message" size={17} /></span><span className="attention-text"><strong>New requests</strong><small>4 messages need a reply</small></span><Badge tone="amber">4</Badge></AppLink>
-            <AppLink href="/admin/rooms" className="attention-item"><span className="attention-icon attention-sage"><Icon name="bed" size={17} /></span><span className="attention-text"><strong>Ready to welcome</strong><small>6 beds are available</small></span><Badge tone="green">6</Badge></AppLink>
+            <AppLink href="/admin/registrations/g-01" className="attention-item"><span className="attention-icon attention-peach"><Icon name="clipboard" size={17} /></span><span className="attention-text"><strong>আবেদন পর্যালোচনা</strong><small>১৮ জন শিক্ষার্থী অপেক্ষায়</small></span><Badge tone="amber">১৮</Badge></AppLink>
+            <AppLink href="/admin/complaints/h-02" className="attention-item"><span className="attention-icon attention-blue"><Icon name="message" size={17} /></span><span className="attention-text"><strong>নতুন অভিযোগ</strong><small>৪টি অনুরোধের জবাব বাকি</small></span><Badge tone="amber">৪</Badge></AppLink>
+            <AppLink href="/admin/rooms" className="attention-item"><span className="attention-icon attention-sage"><Icon name="bed" size={17} /></span><span className="attention-text"><strong>খালি আসন</strong><small>৬টি আসন বরাদ্দের জন্য প্রস্তুত</small></span><Badge tone="green">৬</Badge></AppLink>
           </div>
         </Card>
       </div>
       <Card className="table-card">
-        <div className="card-heading table-heading"><div><p className="eyebrow">A FEW FAMILIAR FACES</p><h2>Recently registered students</h2></div><Button href="/admin/students" variant="outline">All students <Icon name="chevron" size={14} /></Button></div>
+        <div className="card-heading table-heading"><div><p className="eyebrow">সাম্প্রতিক নিবন্ধন</p><h2>নতুন শিক্ষার্থীরা</h2></div><Button href="/admin/students" variant="outline">সব শিক্ষার্থী <Icon name="chevron" size={14} /></Button></div>
         <DataTable type="students" data={records.students.slice(0, 3)} role="admin" compact />
       </Card>
     </>
@@ -273,21 +291,21 @@ function AdminDashboard() {
 function StudentDashboard() {
   return (
     <>
-      <PageTitle eyebrow="MONDAY, MAY 19, 2025" title="Hi, Ariana ✳" description="A little snapshot of your home away from home." action={<Button href="/student/complaints/new"><Icon name="plus" size={16} /> Ask for help</Button>} />
-      <div className="preview-strip"><span className="preview-strip-icon">i</span><span><strong>Preview mode.</strong> This sample student profile isn’t connected to your account.</span><AppLink href="/student/login">Integration notes <Icon name="arrow" size={13} /></AppLink></div>
+      <PageTitle eyebrow="শিক্ষার্থী পোর্টাল · আপনার আবাসন" title="স্বাগতম, নুসরাত ✳" description="হলের প্রয়োজনীয় তথ্য ও সেবাগুলো এক নজরে দেখে নিন।" action={<Button href="/student/complaints/new"><Icon name="plus" size={16} /> অভিযোগ জানান</Button>} />
+      <div className="preview-strip"><span className="preview-strip-icon">i</span><span><strong>প্রিভিউ মোড।</strong> এই শিক্ষার্থী প্রোফাইলটি কোনো অ্যাকাউন্টের সঙ্গে যুক্ত নয়।</span><AppLink href="/student/login">ইন্টিগ্রেশন তথ্য <Icon name="arrow" size={13} /></AppLink></div>
       <div className="student-welcome">
-        <div><p className="eyebrow">YOUR LITTLE CORNER OF CAMPUS</p><h2>Maple House, Room A-204</h2><p>A place to rest, recharge, and make this semester yours.</p><Button href="/student/room" variant="dark">See my room <Icon name="chevron" size={14} /></Button></div>
+        <div><p className="eyebrow">আপনার ক্যাম্পাস নিবাস</p><h2>শহীদ মিনার হল · কক্ষ ২০৪</h2><p>পড়াশোনা, বিশ্রাম আর নতুন স্বপ্নের আপন ঠিকানা।</p><Button href="/student/room" variant="dark">আমার কক্ষ দেখুন <Icon name="chevron" size={14} /></Button></div>
         <div className="welcome-illustration"><div className="welcome-sun" /><div className="welcome-window"><span /><span /><span /><span /></div><div className="welcome-plant">✳</div><div className="welcome-chair" /></div>
-        <div className="welcome-stamp">YOUR<br />HOME<br /><span>✳</span></div>
+        <div className="welcome-stamp">আমার<br />নিবাস<br /><span>✳</span></div>
       </div>
       <div className="stats-grid student-stats">
-        <StatCard label="My room" value="A-204" note="Maple House · 2nd floor" icon="bed" tone="sage" />
-        <StatCard label="Registration" value="All set" note="Approved on May 12" icon="clipboard" tone="peach" />
-        <StatCard label="My requests" value="1 open" note="Study room lighting" icon="message" tone="lavender" />
+        <StatCard label="আমার কক্ষ" value="২০৪" note="শহীদ মিনার হল · ২য় তলা" icon="bed" tone="sage" />
+        <StatCard label="আবাসন আবেদন" value="অনুমোদিত" note="১২ মে অনুমোদিত" icon="clipboard" tone="peach" />
+        <StatCard label="আমার অভিযোগ" value="১টি চলমান" note="পড়ার কক্ষের আলো" icon="message" tone="lavender" />
       </div>
       <div className="student-bottom-grid">
-        <Card className="updates-card"><div className="card-heading"><div><p className="eyebrow">FROM YOUR RESIDENCE TEAM</p><h2>A little heads-up</h2></div><span className="update-date">MAY 19</span></div><div className="update-message"><span className="update-bullet" /><div><strong>Quiet hours begin at 10 pm</strong><p>A gentle reminder to keep our shared spaces peaceful after 10 tonight. Thanks for being a great neighbor.</p><small>Haven Residence Team · 2 hours ago</small></div></div></Card>
-        <Card className="quicklinks-card"><p className="eyebrow">HERE FOR YOU</p><h2>How can we help?</h2><AppLink href="/student/complaints/new" className="quick-link"><span className="quick-link-icon peach-icon"><Icon name="message" size={17} /></span><span><strong>Something needs fixing?</strong><small>Send a request to your residence team</small></span><Icon name="chevron" size={16} /></AppLink><AppLink href="/student/feedback/new" className="quick-link"><span className="quick-link-icon sage-icon"><Icon name="star" size={17} /></span><span><strong>Share what you think</strong><small>Your feedback makes this place better</small></span><Icon name="chevron" size={16} /></AppLink></Card>
+        <Card className="updates-card"><div className="card-heading"><div><p className="eyebrow">হল প্রশাসনের বার্তা</p><h2>জেনে রাখুন</h2></div><span className="update-date">আজকের আপডেট</span></div><div className="update-message"><span className="update-bullet" /><div><strong>রাত ১০টা থেকে নীরব সময়</strong><p>রাত ১০টার পর কমন স্পেসে শব্দ কম রাখার অনুরোধ রইল। সবার সহযোগিতার জন্য ধন্যবাদ।</p><small>হল প্রশাসন · ২ ঘণ্টা আগে</small></div></div></Card>
+        <Card className="quicklinks-card"><p className="eyebrow">আপনার পাশে আছি</p><h2>কীভাবে সাহায্য করতে পারি?</h2><AppLink href="/student/complaints/new" className="quick-link"><span className="quick-link-icon peach-icon"><Icon name="message" size={17} /></span><span><strong>কিছু মেরামত দরকার?</strong><small>হল প্রশাসনকে সমস্যাটি জানান</small></span><Icon name="chevron" size={16} /></AppLink><AppLink href="/student/feedback/new" className="quick-link"><span className="quick-link-icon sage-icon"><Icon name="star" size={17} /></span><span><strong>আপনার মতামত জানান</strong><small>আপনার মতামতে হল হবে আরও ভালো</small></span><Icon name="chevron" size={16} /></AppLink></Card>
       </div>
     </>
   );
@@ -295,18 +313,18 @@ function StudentDashboard() {
 
 function DataTable({ type, data, role, compact = false }) {
   const config = sectionConfig[type];
-  if (!data.length) return <div className="empty-state"><span className="empty-icon"><Icon name="search" size={22} /></span><h3>Nothing to see here just yet</h3><p>Try adjusting your search, or add a new record.</p></div>;
+  if (!data.length) return <div className="empty-state"><span className="empty-icon"><Icon name="search" size={22} /></span><h3>এখানে এখনো কিছু নেই</h3><p>অনুসন্ধান পরিবর্তন করুন অথবা নতুন তথ্য যোগ করুন।</p></div>;
   return (
     <div className="table-scroll">
       <table className={compact ? "compact-table" : ""}>
-        <thead><tr>{config.columns.map(([, title]) => <th key={title}>{title}</th>)}<th><span className="sr-only">Actions</span></th></tr></thead>
+        <thead><tr>{config.columns.map(([, title]) => <th key={title}>{title}</th>)}<th><span className="sr-only">কাজ</span></th></tr></thead>
         <tbody>
           {data.map((record) => {
             const href = `/${role}/${type}/${record.id}`;
             return (
               <tr key={record.id}>
                 {config.columns.map(([key], index) => (
-                  <td key={key}>{key === "status" ? <Badge tone={getStatusTone(record[key])}>{record[key]}</Badge> : index === 0 ? <AppLink className="table-primary" href={href}>{record[key]}</AppLink> : <span className={key === "email" ? "table-muted" : ""}>{record[key]}</span>}</td>
+                  <td key={key}>{key === "status" ? <Badge tone={getStatusTone(record[key])}>{statusLabel(record[key])}</Badge> : index === 0 ? <AppLink className="table-primary" href={href}>{record[key]}</AppLink> : <span className={key === "email" ? "table-muted" : ""}>{record[key]}</span>}</td>
                 ))}
                 <td className="table-action"><AppLink href={href} className="row-action" aria-label={`View ${config.singular}: ${record.name || record.subject || record.code || record.id}`}><Icon name="chevron" size={16} /></AppLink></td>
               </tr>
@@ -333,12 +351,12 @@ function ListingPage({ type, role }) {
   const canAdd = role === "admin" && ["courses", "students", "rooms"].includes(type);
   return (
     <>
-      <PageTitle eyebrow={role === "admin" ? "RESIDENCE WORKSPACE" : "YOUR CAMPUS HOME"} title={config.title} description={config.description} action={canAdd && <Button href={`/${role}/${type}/new`}><Icon name="plus" size={16} /> Add {config.singular}</Button>} />
-      <Notice>Sample records only. Connect the agreed backend API to load and update live information.</Notice>
+      <PageTitle eyebrow={role === "admin" ? "হল প্রশাসন" : "আপনার আবাসন"} title={config.title} description={config.description} action={canAdd && <Button href={`/${role}/${type}/new`}><Icon name="plus" size={16} /> নতুন {config.singular}</Button>} />
+      <Notice>শুধু নমুনা তথ্য। লাইভ তথ্য ও পরিবর্তনের জন্য নির্ধারিত ব্যাকএন্ড API যুক্ত করতে হবে।</Notice>
       <Card className="list-card">
-        <div className="list-toolbar"><label className="search-field"><Icon name="search" size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Search ${config.title.toLowerCase()}...`} aria-label={`Search ${config.title.toLowerCase()}`} /></label><label className="filter-field"><span className="sr-only">Filter by status</span><select value={filter} onChange={(event) => setFilter(event.target.value)}>{statusOptions.map((option) => <option key={option}>{option}</option>)}</select></label></div>
+        <div className="list-toolbar"><label className="search-field"><Icon name="search" size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`${config.title} খুঁজুন...`} aria-label={`${config.title} অনুসন্ধান`} /></label><label className="filter-field"><span className="sr-only">অবস্থা অনুযায়ী ছাঁকুন</span><select value={filter} onChange={(event) => setFilter(event.target.value)}>{statusOptions.map((option) => <option key={option} value={option}>{option === "All statuses" ? "সব অবস্থা" : statusLabel(option)}</option>)}</select></label></div>
         <DataTable type={type} data={filtered} role={role} />
-        {filtered.length > 0 && <div className="list-footer"><span>Showing <strong>{filtered.length}</strong> of <strong>{data.length}</strong> sample records</span><span>Sample data <span className="sample-dot" /></span></div>}
+        {filtered.length > 0 && <div className="list-footer"><span><strong>{filtered.length}</strong> / <strong>{data.length}</strong>টি নমুনা তথ্য</span><span>নমুনা ডেটা <span className="sample-dot" /></span></div>}
       </Card>
     </>
   );
@@ -346,13 +364,13 @@ function ListingPage({ type, role }) {
 
 function ProfilePage({ role, onNotice }) {
   const initialValues = role === "admin"
-    ? { name: "Jordan Davis", email: "jordan.davis@haven.example", phone: "+1 (555) 018-2040", role: "Residence administrator" }
-    : { name: "Ariana Rahman", email: "ariana.rahman@campus.edu", phone: "+1 (555) 014-2048", course: "Computer Science", studentId: "CSE-24-018" };
+    ? { name: "আবদুল করিম", email: "abdul.karim@hall.example", phone: "+880 1712-345678", role: "হল প্রশাসক" }
+    : { name: "নুসরাত রহমান", email: "nusrat.rahman@university.edu.bd", phone: "+880 1812-345678", course: "কম্পিউটার বিজ্ঞান", studentId: "CSE-২৪-০১৮" };
   return (
     <>
-      <PageTitle eyebrow="YOUR ACCOUNT" title="My profile" description="Your details, just the way you left them." action={<Button href={`/${role}/change-password`} variant="outline">Change password <Icon name="arrow" size={14} /></Button>} />
-      <Notice>These profile details are sample content in preview mode; no changes are saved.</Notice>
-      <Card className="form-card"><div className="profile-header"><span className="profile-avatar profile-avatar-large">{role === "admin" ? "JD" : "AR"}</span><div><h2>{role === "admin" ? "Jordan Davis" : "Ariana Rahman"}</h2><p>{role === "admin" ? "Residence administrator" : "Computer Science · Year 2"}</p></div><Badge tone="green">Active</Badge></div><FormPanel title="Personal information" submitLabel="Save changes" fields={[["Full name", "name", "text"], ["Email address", "email", "email"], ["Phone number", "phone", "tel"], ...(role === "student" ? [["Course", "course", "text"], ["Student ID", "studentId", "text"]] : [["Role", "role", "text"]])]} initialValues={initialValues} onNotice={onNotice} /></Card>
+      <PageTitle eyebrow="আপনার অ্যাকাউন্ট" title="আমার প্রোফাইল" description="আপনার ব্যক্তিগত তথ্য দেখুন ও হালনাগাদ করুন।" action={<Button href={`/${role}/change-password`} variant="outline">পাসওয়ার্ড পরিবর্তন <Icon name="arrow" size={14} /></Button>} />
+      <Notice>প্রিভিউ মোডে নমুনা প্রোফাইল দেখানো হচ্ছে; কোনো পরিবর্তন সংরক্ষিত হবে না।</Notice>
+      <Card className="form-card"><div className="profile-header"><span className="profile-avatar profile-avatar-large">{role === "admin" ? "আক" : "নু"}</span><div><h2>{role === "admin" ? "আবদুল করিম" : "নুসরাত রহমান"}</h2><p>{role === "admin" ? "হল প্রশাসক" : "কম্পিউটার বিজ্ঞান · ২য় বর্ষ"}</p></div><Badge tone="green">সক্রিয়</Badge></div><FormPanel title="ব্যক্তিগত তথ্য" submitLabel="তথ্য সংরক্ষণ করুন" fields={[["পূর্ণ নাম", "name", "text"], ["ইমেইল ঠিকানা", "email", "email"], ["মোবাইল নম্বর", "phone", "tel"], ...(role === "student" ? [["বিভাগ", "course", "text"], ["শিক্ষার্থী আইডি", "studentId", "text"]] : [["পদবি", "role", "text"]])]} initialValues={initialValues} onNotice={onNotice} /></Card>
     </>
   );
 }
@@ -364,25 +382,25 @@ function FormPanel({ title, fields, submitLabel, onNotice, onSuccess, type, init
       const password = event.currentTarget.elements.namedItem("newPassword") || event.currentTarget.elements.namedItem("password");
       const confirmPassword = event.currentTarget.elements.namedItem("confirmPassword");
       if (password && confirmPassword && password.value !== confirmPassword.value) {
-        confirmPassword.setCustomValidity("Passwords do not match.");
+        confirmPassword.setCustomValidity("পাসওয়ার্ড দুটি মিলছে না।");
         confirmPassword.reportValidity();
         confirmPassword.addEventListener("input", () => confirmPassword.setCustomValidity(""), { once: true });
         return;
       }
-      onNotice("Your form is valid. This preview does not save or submit data.");
+      onNotice("ফর্মটি সঠিক। প্রিভিউ মোডে তথ্য সংরক্ষণ বা জমা হয় না।");
       if (onSuccess) onSuccess();
     }}>
-      {title && <div className="form-panel-heading"><h2>{title}</h2><p>Fields marked with * are required.</p></div>}
+      {title && <div className="form-panel-heading"><h2>{title}</h2><p>* চিহ্নিত ঘরগুলো পূরণ করা আবশ্যক।</p></div>}
       <div className="form-grid">
         {fields.map(([label, name, kind]) => (
           kind === "textarea"
-            ? <label className="field field-wide" key={name}><span>{label} *</span><textarea className="input textarea" name={name} rows={4} required defaultValue={initialValues[name] || ""} placeholder={`Add ${label.toLowerCase()}...`} /></label>
+            ? <label className="field field-wide" key={name}><span>{label} *</span><textarea className="input textarea" name={name} rows={4} required defaultValue={initialValues[name] || ""} placeholder={`${label} লিখুন...`} /></label>
             : kind === "select"
-              ? <SelectField key={name} label={`${label} *`} name={name} required defaultValue={initialValues[name] || ""}><option value="">Choose {label.toLowerCase()}</option>{(name === "status" ? type === "complaints" ? ["Open", "In progress", "Resolved"] : ["Pending", "Approved", "Rejected"] : name === "category" ? ["Maintenance", "Facilities", "Dining", "Amenities", "Other"] : ["1 / 5", "2 / 5", "3 / 5", "4 / 5", "5 / 5"]).map((option) => <option key={option}>{option}</option>)}</SelectField>
+              ? <SelectField key={name} label={`${label} *`} name={name} required defaultValue={initialValues[name] || ""}><option value="">নির্বাচন করুন</option>{(name === "status" ? type === "complaints" ? ["Open", "In progress", "Resolved"] : ["Pending", "Approved", "Rejected"] : name === "category" ? ["Maintenance", "Facilities", "Dining", "Amenities", "Other"] : ["1 / 5", "2 / 5", "3 / 5", "4 / 5", "5 / 5"]).map((option) => <option key={option} value={option}>{name === "status" ? statusLabel(option) : name === "rating" ? `${option.replace(" / 5", "")} / ৫` : ({ Maintenance: "রক্ষণাবেক্ষণ", Facilities: "সুবিধা", Dining: "খাবার", Amenities: "অন্যান্য সুবিধা", Other: "অন্যান্য" }[option] || option)}</option>)}</SelectField>
               : <Field key={name} label={`${label} *`} name={name} type={kind} required defaultValue={initialValues[name] || ""} placeholder={label} autoComplete={name === "email" ? "email" : undefined} />
         ))}
       </div>
-      <div className="form-footer"><span>Preview mode · nothing is sent to the server.</span><Button type="submit">{submitLabel} <Icon name="chevron" size={15} /></Button></div>
+      <div className="form-footer"><span>প্রিভিউ মোড · কোনো তথ্য সার্ভারে পাঠানো হয় না।</span><Button type="submit">{submitLabel} <Icon name="chevron" size={15} /></Button></div>
     </form>
   );
 }
@@ -390,15 +408,15 @@ function FormPanel({ title, fields, submitLabel, onNotice, onSuccess, type, init
 function RecordFormPage({ role, type, isNew, onNotice, pathname }) {
   const config = sectionConfig[type];
   const fields = config.fields.map(([name, label, kind]) => [label, name, kind]);
-  if (type === "students" && isNew) fields.push(["Temporary password", "password", "password"]);
+  if (type === "students" && isNew) fields.push(["অস্থায়ী পাসওয়ার্ড", "password", "password"]);
   const recordId = pathname.split("/")[2];
   const initialRecord = !isNew ? (records[type] || noRecords).find((record) => record.id === recordId) || {} : {};
   const initialValues = { ...initialRecord, password: "" };
   return (
     <>
-      <div className="breadcrumbs"><AppLink href={`/${role}/${type}`}>{config.title}</AppLink><Icon name="chevron" size={13} /><span>{isNew ? `Add ${config.singular}` : "Edit details"}</span></div>
-      <PageTitle eyebrow={`${config.title.toUpperCase()} · ${isNew ? "NEW RECORD" : "EDIT"}`} title={isNew ? `Add ${config.singular}` : "Edit details"} description={isNew ? `Add a ${config.singular} record to the sample workspace.` : `Update this ${config.singular}’s details.`} />
-      <Card className="form-card"><FormPanel title="Record details" fields={fields} submitLabel={isNew ? `Add ${config.singular}` : "Save changes"} initialValues={initialValues} onNotice={onNotice} type={type} /></Card>
+      <div className="breadcrumbs"><AppLink href={`/${role}/${type}`}>{config.title}</AppLink><Icon name="chevron" size={13} /><span>{isNew ? `নতুন ${config.singular}` : "তথ্য সম্পাদনা"}</span></div>
+      <PageTitle eyebrow={`${config.title} · ${isNew ? "নতুন তথ্য" : "সম্পাদনা"}`} title={isNew ? `নতুন ${config.singular}` : "তথ্য সম্পাদনা"} description={isNew ? `নমুনা ব্যবস্থাপনায় ${config.singular}র তথ্য যোগ করুন।` : `${config.singular}র তথ্য হালনাগাদ করুন।`} />
+      <Card className="form-card"><FormPanel title="প্রয়োজনীয় তথ্য" fields={fields} submitLabel={isNew ? "যোগ করুন" : "সংরক্ষণ করুন"} initialValues={initialValues} onNotice={onNotice} type={type} /></Card>
     </>
   );
 }
@@ -410,22 +428,22 @@ function RecordDetails({ role, type, id, onNotice }) {
     : records[type] || noRecords).find((item) => item.id === id);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [status, setStatus] = useState(record?.status || "Open");
-  if (!record) return <Card className="not-found"><span className="not-found-number">404</span><h2>We couldn’t find that record.</h2><p>It may have moved, or it may not be included in this sample dataset.</p><Button href={`/${role}/${type}`} variant="outline">Back to {config.title.toLowerCase()}</Button></Card>;
+  if (!record) return <Card className="not-found"><span className="not-found-number">৪০৪</span><h2>তথ্যটি খুঁজে পাওয়া যায়নি।</h2><p>তথ্যটি সরানো হয়েছে অথবা নমুনা তালিকায় নেই।</p><Button href={`/${role}/${type}`} variant="outline">{config.title} তালিকায় ফিরুন</Button></Card>;
   const canEdit = role === "admin" && ["courses", "students"].includes(type);
   const canDelete = role === "admin" && type === "courses";
   return (
     <>
       <div className="breadcrumbs"><AppLink href={`/${role}/${type}`}>{config.title}</AppLink><Icon name="chevron" size={13} /><span>{record.name || record.subject || record.id}</span></div>
-      <PageTitle eyebrow={`${config.title.toUpperCase()} · SAMPLE RECORD`} title={record.name || record.subject || record.id} description={`Details for this ${config.singular} record.`} action={canEdit && <Button href={`/${role}/${type}/${id}/edit`} variant="outline">Edit details <Icon name="arrow" size={14} /></Button>} />
-      <Notice>Sample record only. Status updates and actions are not submitted to a backend.</Notice>
+      <PageTitle eyebrow={`${config.title} · নমুনা তথ্য`} title={record.name || record.subject || record.id} description={`${config.singular}র বিস্তারিত তথ্য।`} action={canEdit && <Button href={`/${role}/${type}/${id}/edit`} variant="outline">তথ্য সম্পাদনা <Icon name="arrow" size={14} /></Button>} />
+      <Notice>শুধু নমুনা তথ্য। অবস্থা পরিবর্তন বা অন্য কোনো কাজ ব্যাকএন্ডে পাঠানো হয় না।</Notice>
       <div className="detail-grid">
-        <Card className="detail-card"><div className="detail-card-heading"><div><p className="eyebrow">RECORD INFORMATION</p><h2>At a glance</h2></div>{record.status && <Badge tone={getStatusTone(status)}>{status}</Badge>}</div><dl className="detail-list">{Object.entries(record).filter(([key]) => key !== "id" && key !== "status").map(([key, value]) => <div key={key}><dt>{labelize(key)}</dt><dd>{value}</dd></div>)}</dl></Card>
-        <Card className="detail-side-card"><span className="detail-icon"><Icon name={type === "rooms" ? "bed" : type === "complaints" ? "message" : type === "feedback" ? "star" : "clipboard"} size={21} /></span><p className="eyebrow">QUICK ACTIONS</p><h2>Keep things moving.</h2>
-          {role === "admin" && ["complaints", "registrations"].includes(type) && <label className="field status-control"><span>Update status</span><select className="input" value={status} onChange={(event) => { setStatus(event.target.value); onNotice(`Status preview changed to “${event.target.value}”. No update was sent.`); }}><option>Open</option><option>In progress</option><option>Resolved</option><option>Pending</option><option>Approved</option><option>Rejected</option></select></label>}
-          <AppLink className="detail-side-link" href={`/${role}/${type}`}>Back to {config.title.toLowerCase()} <Icon name="chevron" size={15} /></AppLink>
-          {canEdit && <AppLink className="detail-side-link" href={`/${role}/${type}/${id}/edit`}>Edit this record <Icon name="chevron" size={15} /></AppLink>}
-          {canDelete && <Button type="button" variant="text" className="delete-link" onClick={() => setConfirmDelete(true)}>Remove course <Icon name="arrow" size={14} /></Button>}
-          {confirmDelete && <div className="confirm-box" role="alert"><strong>Remove this sample record?</strong><p>This action is a preview only and won’t delete any data.</p><div><Button type="button" variant="outline" onClick={() => setConfirmDelete(false)}>Keep it</Button><Button type="button" variant="danger" onClick={() => { setConfirmDelete(false); onNotice("The delete confirmation was previewed only. No data was removed."); }}>Confirm removal</Button></div></div>}
+        <Card className="detail-card"><div className="detail-card-heading"><div><p className="eyebrow">তথ্যের সারাংশ</p><h2>এক নজরে</h2></div>{record.status && <Badge tone={getStatusTone(status)}>{statusLabel(status)}</Badge>}</div><dl className="detail-list">{Object.entries(record).filter(([key]) => key !== "id" && key !== "status").map(([key, value]) => <div key={key}><dt>{({ name: "নাম", email: "ইমেইল", course: "কোর্স", room: "কক্ষ", code: "কোড", students: "শিক্ষার্থী", duration: "মেয়াদ", block: "হল", capacity: "ধারণক্ষমতা", occupants: "আবাসিক", submitted: "জমার তারিখ", subject: "বিষয়", category: "ধরন", rating: "রেটিং" }[key] || labelize(key))}</dt><dd>{value}</dd></div>)}</dl></Card>
+        <Card className="detail-side-card"><span className="detail-icon"><Icon name={type === "rooms" ? "bed" : type === "complaints" ? "message" : type === "feedback" ? "star" : "clipboard"} size={21} /></span><p className="eyebrow">দ্রুত কাজ</p><h2>কাজ এগিয়ে নিন।</h2>
+          {role === "admin" && ["complaints", "registrations"].includes(type) && <label className="field status-control"><span>অবস্থা পরিবর্তন</span><select className="input" value={status} onChange={(event) => { setStatus(event.target.value); onNotice(`অবস্থা “${statusLabel(event.target.value)}” হিসেবে দেখানো হচ্ছে। কোনো পরিবর্তন পাঠানো হয়নি।`); }}><option value="Open">নতুন</option><option value="In progress">চলমান</option><option value="Resolved">সমাধান হয়েছে</option><option value="Pending">অপেক্ষমাণ</option><option value="Approved">অনুমোদিত</option><option value="Rejected">বাতিল</option></select></label>}
+          <AppLink className="detail-side-link" href={`/${role}/${type}`}>{config.title} তালিকায় ফিরুন <Icon name="chevron" size={15} /></AppLink>
+          {canEdit && <AppLink className="detail-side-link" href={`/${role}/${type}/${id}/edit`}>তথ্য সম্পাদনা <Icon name="chevron" size={15} /></AppLink>}
+          {canDelete && <Button type="button" variant="text" className="delete-link" onClick={() => setConfirmDelete(true)}>কোর্স মুছে ফেলুন <Icon name="arrow" size={14} /></Button>}
+          {confirmDelete && <div className="confirm-box" role="alert"><strong>এই নমুনা তথ্য মুছে ফেলবেন?</strong><p>এটি শুধু প্রিভিউ; কোনো তথ্য মুছে ফেলা হবে না।</p><div><Button type="button" variant="outline" onClick={() => setConfirmDelete(false)}>না, রাখুন</Button><Button type="button" variant="danger" onClick={() => { setConfirmDelete(false); onNotice("মুছে ফেলার ধাপটি শুধু প্রিভিউ করা হয়েছে; কোনো তথ্য মুছে যায়নি।"); }}>হ্যাঁ, মুছুন</Button></div></div>}
         </Card>
       </div>
     </>
@@ -435,27 +453,27 @@ function RecordDetails({ role, type, id, onNotice }) {
 function StudentRoom() {
   return (
     <>
-      <PageTitle eyebrow="YOUR CAMPUS HOME" title="My room" description="Your own little corner of Maple House." />
-      <Notice>Room assignment shown is sample data and may not reflect your actual placement.</Notice>
-      <div className="room-detail-layout"><Card className="room-feature"><div className="room-illustration"><div className="room-window"><span /><span /><span /><span /></div><div className="room-bed"><i /><b /></div><div className="room-plant">✳</div><span className="room-art-label">ROOM FOR YOUR NEXT CHAPTER</span></div><div className="room-info"><div><p className="eyebrow">YOUR ASSIGNED SPACE</p><h2>Room A-204</h2><p>Maple House · Second floor</p></div><Badge tone="green">Assigned</Badge></div></Card><Card className="room-facts"><p className="eyebrow">THE LITTLE DETAILS</p><h2>Make yourself at home.</h2><dl className="detail-list"><div><dt>Residence</dt><dd>Maple House</dd></div><div><dt>Room number</dt><dd>A-204</dd></div><div><dt>Floor</dt><dd>Second floor</dd></div><div><dt>Room type</dt><dd>Shared · 2 beds</dd></div><div><dt>Roommate</dt><dd>Not available in preview</dd></div></dl><p className="room-contract-note">Roommate details and room policies will appear here once connected to the student and room APIs.</p></Card></div>
+      <PageTitle eyebrow="আপনার ক্যাম্পাস নিবাস" title="আমার কক্ষ" description="হলে আপনার থাকার জায়গার প্রয়োজনীয় তথ্য।" />
+      <Notice>এখানে নমুনা কক্ষ বরাদ্দ দেখানো হচ্ছে; আপনার প্রকৃত বরাদ্দ ভিন্ন হতে পারে।</Notice>
+      <div className="room-detail-layout"><Card className="room-feature"><div className="room-illustration"><div className="room-window"><span /><span /><span /><span /></div><div className="room-bed"><i /><b /></div><div className="room-plant">✳</div><span className="room-art-label">আপনার নতুন অধ্যায়ের ঠিকানা</span></div><div className="room-info"><div><p className="eyebrow">আপনার বরাদ্দকৃত কক্ষ</p><h2>কক্ষ ২০৪</h2><p>শহীদ মিনার হল · দ্বিতীয় তলা</p></div><Badge tone="green">বরাদ্দকৃত</Badge></div></Card><Card className="room-facts"><p className="eyebrow">কক্ষের বিস্তারিত</p><h2>আপনার আপন ঠিকানা।</h2><dl className="detail-list"><div><dt>হল</dt><dd>শহীদ মিনার হল</dd></div><div><dt>কক্ষ নম্বর</dt><dd>২০৪</dd></div><div><dt>তলা</dt><dd>দ্বিতীয় তলা</dd></div><div><dt>কক্ষের ধরন</dt><dd>শেয়ার্ড · ২টি আসন</dd></div><div><dt>রুমমেট</dt><dd>প্রিভিউতে পাওয়া যাচ্ছে না</dd></div></dl><p className="room-contract-note">শিক্ষার্থী ও কক্ষ API যুক্ত হলে রুমমেটের তথ্য এবং হলের নীতিমালা এখানে দেখা যাবে।</p></Card></div>
     </>
   );
 }
 
 function FeedbackConfirmation({ role }) {
-  return <Card className="confirmation-card"><span className="confirmation-icon"><Icon name="check" size={27} /></span><p className="eyebrow">THANK YOU FOR SHARING</p><h2>Your voice makes this place better.</h2><p>Thanks for helping us make campus living more thoughtful. This is a preview confirmation; your message wasn’t submitted.</p><div className="confirmation-actions"><Button href="/student" variant="outline">Back to my overview</Button><Button href="/student/feedback/new">Share more feedback <Icon name="chevron" size={14} /></Button></div>{role === "admin" && <AppLink href="/admin/feedback">Back to feedback <Icon name="chevron" size={14} /></AppLink>}</Card>;
+  return <Card className="confirmation-card"><span className="confirmation-icon"><Icon name="check" size={27} /></span><p className="eyebrow">মতামত জানানোর জন্য ধন্যবাদ</p><h2>আপনার মতামতেই হল হবে আরও ভালো।</h2><p>হলের জীবনকে আরও সুন্দর করতে পাশে থাকার জন্য ধন্যবাদ। এটি একটি প্রিভিউ—আপনার বার্তা জমা হয়নি।</p><div className="confirmation-actions"><Button href="/student" variant="outline">আমার হোমে ফিরুন</Button><Button href="/student/feedback/new">আরও মতামত দিন <Icon name="chevron" size={14} /></Button></div>{role === "admin" && <AppLink href="/admin/feedback">মতামত তালিকায় ফিরুন <Icon name="chevron" size={14} /></AppLink>}</Card>;
 }
 
 function AdminProfilePages({ path, role, onNotice }) {
   if (path.endsWith("change-password")) {
-    return <><PageTitle eyebrow="ACCOUNT SECURITY" title="Change password" description="Choose a new password for your Haven account." /><Notice>Password changes are a placeholder until the backend’s password contract is confirmed.</Notice><Card className="form-card"><FormPanel title="Update password" fields={[["Current password", "currentPassword", "password"], ["New password", "newPassword", "password"], ["Confirm new password", "confirmPassword", "password"]]} submitLabel="Update password" onNotice={onNotice} /></Card></>;
+    return <><PageTitle eyebrow="অ্যাকাউন্ট নিরাপত্তা" title="পাসওয়ার্ড পরিবর্তন" description="আপনার অ্যাকাউন্টের জন্য নতুন পাসওয়ার্ড নির্ধারণ করুন।" /><Notice>ব্যাকএন্ডের পাসওয়ার্ড API নির্ধারিত না হওয়া পর্যন্ত এই ফর্মটি প্রিভিউ হিসেবে থাকবে।</Notice><Card className="form-card"><FormPanel title="নতুন পাসওয়ার্ড" fields={[["বর্তমান পাসওয়ার্ড", "currentPassword", "password"], ["নতুন পাসওয়ার্ড", "newPassword", "password"], ["নতুন পাসওয়ার্ড নিশ্চিত করুন", "confirmPassword", "password"]]} submitLabel="পাসওয়ার্ড পরিবর্তন" onNotice={onNotice} /></Card></>;
   }
   return <ProfilePage role={role} onNotice={onNotice} />;
 }
 
 function AdminGuardMessage({ expired }) {
   return (
-    <main className="auth-message-page"><Card className="auth-message-card"><span className={`auth-message-icon ${expired ? "icon-amber" : ""}`}><Icon name={expired ? "clock" : "settings"} size={24} /></span><p className="eyebrow">ACCOUNT ACCESS</p><h1>{expired ? "Your session has ended." : "This space is for signed-in members."}</h1><p>{expired ? "Please sign in again to continue. Your backend will confirm your session and handle token refresh." : "Sign in with an authorized account to continue. Role access will be verified by the backend."}</p><div className="confirmation-actions"><Button href="/student/login" variant="outline">Student sign in</Button><Button href="/admin/login">Admin sign in <Icon name="chevron" size={14} /></Button></div><p className="preview-caption">Authentication and route authorization are not connected in this preview.</p></Card></main>
+    <main className="auth-message-page"><Card className="auth-message-card"><span className={`auth-message-icon ${expired ? "icon-amber" : ""}`}><Icon name={expired ? "clock" : "settings"} size={24} /></span><p className="eyebrow">অ্যাকাউন্টে প্রবেশ</p><h1>{expired ? "আপনার সেশনের মেয়াদ শেষ হয়েছে।" : "এই পৃষ্ঠাটি অনুমোদিত ব্যবহারকারীদের জন্য।"}</h1><p>{expired ? "চালিয়ে যেতে আবার লগইন করুন। ব্যাকএন্ড আপনার সেশন যাচাই ও টোকেন রিফ্রেশ করবে।" : "চালিয়ে যেতে অনুমোদিত অ্যাকাউন্ট দিয়ে লগইন করুন। ব্যাকএন্ড ব্যবহারকারীর ভূমিকা যাচাই করবে।"}</p><div className="confirmation-actions"><Button href="/student/login" variant="outline">শিক্ষার্থী লগইন</Button><Button href="/admin/login">প্রশাসনিক লগইন <Icon name="chevron" size={14} /></Button></div><p className="preview-caption">এই প্রিভিউতে পরিচয় যাচাই ও রুট অনুমোদন চালু নেই।</p></Card></main>
   );
 }
 
@@ -479,9 +497,9 @@ function PageContent({ pathname, onNotice, onFeedbackComplete }) {
   if (role === "student" && page === "change-password") return <AdminProfilePages path={pathname} role={role} onNotice={onNotice} />;
   if (role === "student" && page === "room") return <StudentRoom />;
   if (role === "student" && page === "feedback" && parts[2] === "confirmation") return <FeedbackConfirmation role={role} />;
-  if (role === "student" && page === "feedback" && parts[2] === "new") return <><PageTitle eyebrow="YOUR CAMPUS HOME" title="A note for the team" description="Tell us what’s working or what could feel a little better." /><Notice>Your feedback will only be visible to the residence team. Submission is disabled in preview mode.</Notice><Card className="form-card"><FormPanel title="Share feedback" fields={[["Feedback title", "subject", "text"], ["Rating", "rating", "select"], ["Your thoughts", "description", "textarea"]]} submitLabel="Send feedback" onNotice={onNotice} onSuccess={onFeedbackComplete} type="feedback" /></Card><Button href="/student/feedback/confirmation" variant="text">Preview thank-you screen <Icon name="arrow" size={14} /></Button></>;
-  if (role === "student" && page === "feedback") return <><PageTitle eyebrow="YOUR CAMPUS HOME" title="Feedback" description="Your thoughts help us make this place better." action={<Button href="/student/feedback/new"><Icon name="plus" size={16} /> Share feedback</Button>} /><Card className="confirmation-card feedback-empty"><span className="confirmation-icon"><Icon name="star" size={24} /></span><h2>Your perspective belongs here.</h2><p>Share a note with your residence team. Feedback history will show here once connected.</p><Button href="/student/feedback/new">Write a note <Icon name="chevron" size={14} /></Button></Card></>;
-  if (role === "student" && page === "complaints" && parts[2] === "new") return <><PageTitle eyebrow="YOUR CAMPUS HOME" title="Ask for a hand" description="Let the residence team know what could use a little attention." /><Notice>Share only the information needed to understand your request. This sample form does not submit data.</Notice><Card className="form-card"><FormPanel title="Tell us a little more" fields={[["Subject", "subject", "text"], ["Category", "category", "select"], ["What’s going on?", "description", "textarea"]]} submitLabel="Send request" onNotice={onNotice} type="complaints" role={role} /></Card><div className="quick-categories"><span>Common requests</span><Badge>Maintenance</Badge><Badge>Facilities</Badge><Badge>Dining</Badge><Badge>Other</Badge></div></>;
+  if (role === "student" && page === "feedback" && parts[2] === "new") return <><PageTitle eyebrow="আপনার আবাসন" title="হলকে মতামত জানান" description="কোন বিষয়টি ভালো লাগছে, আর কী আরও ভালো হতে পারে—জানান।" /><Notice>আপনার মতামত শুধু হল প্রশাসন দেখতে পাবে। প্রিভিউ মোডে জমা দেওয়া বন্ধ আছে।</Notice><Card className="form-card"><FormPanel title="আপনার মতামত" fields={[["মতামতের শিরোনাম", "subject", "text"], ["রেটিং", "rating", "select"], ["আপনার কথা", "description", "textarea"]]} submitLabel="মতামত জমা দিন" onNotice={onNotice} onSuccess={onFeedbackComplete} type="feedback" /></Card><Button href="/student/feedback/confirmation" variant="text">ধন্যবাদ বার্তার প্রিভিউ <Icon name="arrow" size={14} /></Button></>;
+  if (role === "student" && page === "feedback") return <><PageTitle eyebrow="আপনার আবাসন" title="মতামত" description="আপনার মতামতেই হলের জীবন আরও সুন্দর হবে।" action={<Button href="/student/feedback/new"><Icon name="plus" size={16} /> মতামত দিন</Button>} /><Card className="confirmation-card feedback-empty"><span className="confirmation-icon"><Icon name="star" size={24} /></span><h2>আপনার মতামতের অপেক্ষায়।</h2><p>হল প্রশাসনের সঙ্গে আপনার কথা ভাগ করে নিন। API যুক্ত হলে আগের মতামত এখানেই দেখা যাবে।</p><Button href="/student/feedback/new">মতামত লিখুন <Icon name="chevron" size={14} /></Button></Card></>;
+  if (role === "student" && page === "complaints" && parts[2] === "new") return <><PageTitle eyebrow="আপনার আবাসন" title="সমস্যার কথা জানান" description="হলের কোন বিষয়ে সহায়তা প্রয়োজন, প্রশাসনকে জানান।" /><Notice>সমস্যা বোঝার জন্য প্রয়োজনীয় তথ্যটুকুই লিখুন। এই নমুনা ফর্ম জমা হয় না।</Notice><Card className="form-card"><FormPanel title="সমস্যার বিবরণ" fields={[["বিষয়", "subject", "text"], ["ধরন", "category", "select"], ["কী সমস্যা হচ্ছে?", "description", "textarea"]]} submitLabel="অনুরোধ পাঠান" onNotice={onNotice} type="complaints" role={role} /></Card><div className="quick-categories"><span>সাধারণ অনুরোধ</span><Badge>রক্ষণাবেক্ষণ</Badge><Badge>সুবিধা</Badge><Badge>খাবার</Badge><Badge>অন্যান্য</Badge></div></>;
   if (role === "student" && page === "complaints" && parts.length > 2) return <RecordDetails role={role} type="complaints" id={parts[2]} onNotice={onNotice} />;
   if (role === "student" && page === "complaints") return <ListingPage role={role} type="complaints" />;
   if (role === "admin" && sectionConfig[page]) {
@@ -489,14 +507,17 @@ function PageContent({ pathname, onNotice, onFeedbackComplete }) {
     if (parts[2]) return <RecordDetails role={role} type={page} id={parts[2]} onNotice={onNotice} />;
     return <ListingPage role={role} type={page} />;
   }
-  return <Card className="not-found"><span className="not-found-number">404</span><h2>This page isn’t here.</h2><p>Head back to your overview to find your way.</p><Button href={`/${role}`}>Go to overview <Icon name="chevron" size={14} /></Button></Card>;
+  return <Card className="not-found"><span className="not-found-number">৪০৪</span><h2>পৃষ্ঠাটি পাওয়া যায়নি।</h2><p>আপনার হোম পেজে ফিরে প্রয়োজনীয় তথ্য খুঁজে নিন।</p><Button href={`/${role}`}>হোমে ফিরুন <Icon name="chevron" size={14} /></Button></Card>;
 }
 
 function Portal({ pathname, role, children, notice, setNotice }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const segments = pathname.split("/").filter(Boolean);
-  const pageLabel = segments.length > 1 ? labelize(segments[1]) : "Overview";
+  const pageLabel = segments.length > 1
+    ? navItems[role].find((item) => item.href === `/${role}/${segments[1]}`)?.label ||
+      ({ profile: "প্রোফাইল", "change-password": "পাসওয়ার্ড", new: "নতুন তথ্য" }[segments[1]] || labelize(segments[1]))
+    : "হোম";
   useEffect(() => {
     const media = window.matchMedia("(max-width: 800px)");
     const updateViewport = () => setIsMobile(media.matches);
@@ -510,14 +531,14 @@ function Portal({ pathname, role, children, notice, setNotice }) {
       <Sidebar role={role} pathname={pathname} onClose={() => setMenuOpen(false)} hidden={isMobile && !menuOpen} />
       <div className="portal-main">
         <header className="portal-topbar">
-          <button className="menu-toggle" onClick={() => setMenuOpen(true)} aria-label="Open navigation"><Icon name="menu" size={20} /></button>
-          <div className="topbar-crumb"><span>{role === "admin" ? "Haven House" : "Maple House"}</span><Icon name="chevron" size={13} /><strong>{pageLabel}</strong></div>
-          <div className="topbar-right"><span className="topbar-date">Monday, May 19</span><button className="icon-button" aria-label="Notifications"><Icon name="bell" size={18} /><i /></button><Link href="/" className="topbar-logout"><Icon name="logout" size={16} /><span>Sign out</span></Link></div>
+          <button className="menu-toggle" onClick={() => setMenuOpen(true)} aria-label="নেভিগেশন খুলুন"><Icon name="menu" size={20} /></button>
+          <div className="topbar-crumb"><span>শহীদ মিনার হল</span><Icon name="chevron" size={13} /><strong>{pageLabel}</strong></div>
+          <div className="topbar-right"><span className="topbar-date">ঢাকা, বাংলাদেশ</span><button className="icon-button" aria-label="বিজ্ঞপ্তি"><Icon name="bell" size={18} /><i /></button><Link href="/" className="topbar-logout"><Icon name="logout" size={16} /><span>লগআউট</span></Link></div>
         </header>
         <main className="portal-content">
           {notice && <Notice tone="success">{notice}</Notice>}
           {children}
-          <footer className="portal-footer"><Logo /><span>Thoughtful hostel living, together.</span><span>© Haven · Preview workspace</span></footer>
+          <footer className="portal-footer"><Logo /><span>আধুনিক আবাসন, আপন ব্যবস্থাপনা।</span><span>© নিবাস · প্রিভিউ</span></footer>
         </main>
       </div>
     </div>
