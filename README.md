@@ -17,17 +17,22 @@ Open [http://localhost:3000](http://localhost:3000). Set `NEXT_PUBLIC_API_BASE_U
 | Area | Pages |
 | --- | --- |
 | Public | `/`, `/auth/register`, `/auth/forgot-password`, `/admin/login`, `/student/login` |
-| Admin | `/admin`, `/admin/profile`, `/admin/change-password`, `/admin/courses`, `/admin/students`, `/admin/rooms`, `/admin/registrations`, `/admin/complaints`, `/admin/feedback` |
+| Admin | `/admin`, `/admin/login`, `/admin/forgot-password`, `/admin/profile`, `/admin/change-password`, `/admin/courses`, `/admin/students`, `/admin/rooms`, `/admin/registrations`, `/admin/complaints`, `/admin/feedback` |
 | Student | `/student`, `/student/profile`, `/student/change-password`, `/student/room`, `/student/complaints`, `/student/feedback` |
-| Record flows | Admin list, `/new`, `/[id]`, and `/[id]/edit` pages for courses/students/rooms; detail and status-preview pages for registrations/complaints/feedback |
+| Record flows | Admin list, `/new`, `/[id]`, and `/[id]/edit` pages for courses/students/rooms; detail and status-preview pages for registrations/complaints/feedback; student complaint and feedback submission flows |
 | Access states | `/unauthorized`, `/session-expired` |
 
 ## Frontend structure
 
-- `src/app/`: App Router entry points, global layout, and Tailwind stylesheet.
+- `src/app/`: App Router file-system routes, root layout, and global styles. Public/auth routes are explicit; `/admin/[...segments]` and `/student/[...segments]` handle role-specific nested feature and record flows.
 - `src/app/bangladesh-theme.css`: Bangladesh-focused color, typography, responsive layout, and component theme.
 - `src/app/layout.js`: Bengali locale metadata and self-hosted Noto Sans Bengali font setup.
-- `src/components/hostel-app.js`: Role-aware portal, public landing, and page flows.
+- `src/components/portal/hostel-page.js`: Shared route-page wrapper and loading boundary.
+- `src/components/portal/hostel-app.js`: Interactive portal shell, navigation, and route-to-feature composition.
+- `src/components/portal/public-pages.js`: Public landing page and reusable login/registration/reset form screen.
+- `src/components/portal/dashboard-pages.js`: Separate Admin and Student dashboard components.
+- `src/components/portal/portal-layout.js`: Responsive role-specific sidebar and shared portal shell.
+- `src/components/portal/shared.js`: Shared portal branding, titles, notices, links, and status presentation.
 - `src/components/ui.jsx`: Reusable accessible controls styled in the shadcn/ui pattern.
 - `src/lib/mock-data.js`: Temporary UI sample records and navigation.
 - `src/lib/api.js`: Backend API client and common HTTP error handling.

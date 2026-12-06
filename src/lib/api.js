@@ -50,7 +50,9 @@ export function createApiClient({ getAuthHeaders } = {}) {
           422: "Please review the highlighted information and try again.",
         };
         throw new ApiError(
-          errorBody?.message || messages[response.status] || "The request could not be completed.",
+          errorBody?.message ||
+            messages[response.status] ||
+            "The request could not be completed.",
           response.status,
           errorBody,
         );
@@ -63,3 +65,4 @@ export function createApiClient({ getAuthHeaders } = {}) {
 }
 
 export const api = createApiClient();
+

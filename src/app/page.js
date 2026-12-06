@@ -1,4 +1,4 @@
-import HostelPage from "@/components/hostel-page";
+import HostelPage from "@/components/portal/hostel-page";
 
 export default function HomePage() {
   return <HostelPage />;

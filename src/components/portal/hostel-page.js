@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import HostelApp from "@/components/hostel-app";
+import HostelApp from "@/components/portal/hostel-app";
 
 export default function HostelPage() {
   return (
