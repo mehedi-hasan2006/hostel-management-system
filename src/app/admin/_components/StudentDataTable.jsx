@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Icon } from "@/components/ui";
 
 const fieldLabels = {
@@ -13,6 +14,9 @@ const fieldLabels = {
   phone: "মোবাইল",
   guardian_phone: "অভিভাবকের মোবাইল",
   is_active: "অ্যাকাউন্টের অবস্থা",
+  full_name: "নাম",
+  student_name: "নাম",
+  mobile: "মোবাইল",
 };
 
 function formatValue(value) {
@@ -44,6 +48,20 @@ export default function StudentDataTable({ data }) {
       }
     });
   });
+
+  const preferredColumns = [
+    "id",
+    "roll",
+    "name",
+    "full_name",
+    "student_name",
+    "phone",
+    "mobile",
+  ];
+  const orderedColumns = [
+    ...preferredColumns.filter((key) => columns.includes(key)),
+    ...columns.filter((key) => !preferredColumns.includes(key)),
+  ];
 
   const hasActiveStatus = columns.includes("is_active");
   const filteredStudents = data.filter((student) => {
@@ -97,7 +115,7 @@ export default function StudentDataTable({ data }) {
           <table>
             <thead>
               <tr>
-                {columns.map((key) => (
+                {orderedColumns.map((key) => (
                   <th key={key}>{fieldLabels[key] || key.replace(/_/g, " ")}</th>
                 ))}
               </tr>
@@ -105,9 +123,26 @@ export default function StudentDataTable({ data }) {
             <tbody>
               {filteredStudents.map((student, index) => (
                 <tr key={student.id ?? `${student.roll ?? "student"}-${index}`}>
-                  {columns.map((key) => (
-                    <td key={key}>{formatValue(student[key])}</td>
-                  ))}
+                  {orderedColumns.map((key) => {
+                    const isNameColumn = ["name"].includes(key);
+                    const identifier = student.roll ?? student.id;
+
+                    return (
+                      <td key={key}>
+                        {isNameColumn && identifier ? (
+                          <Link
+                            className="table-primary"
+                            href={`/admin/all-students/${encodeURIComponent(identifier)}`}
+                            aria-label={`${formatValue(student[key])} শিক্ষার্থীর বিস্তারিত দেখুন`}
+                          >
+                            {formatValue(student[key])}
+                          </Link>
+                        ) : (
+                          formatValue(student[key])
+                        )}
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>
