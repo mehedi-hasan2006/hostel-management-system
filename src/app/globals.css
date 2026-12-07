@@ -358,6 +358,8 @@ tbody tr:last-child td { border-bottom: 0; }
 .form-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; border-top: 1px solid #edf0eb; padding-top: 15px; }
 .form-footer > span { color: #9aa39b; font-size: 9px; }
 .form-footer .button { min-height: 37px; font-size: 10px; }
+.field-error { color: #a64b40 !important; }
+.input[aria-invalid="true"] { border-color: #b96b60; background: #fffafa; }
 .profile-header { display: flex; align-items: center; gap: 13px; margin: 0 0 22px; border-bottom: 1px solid #edf0eb; padding-bottom: 18px; }
 .profile-avatar-large { width: 46px; height: 46px; flex-basis: 46px; font-size: 12px; }
 .profile-header h2 { margin: 0; color: #3d4d42; font-family: Georgia, serif; font-size: 17px; font-weight: 500; }

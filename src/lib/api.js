@@ -1,4 +1,8 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+const BACKEND_URL = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "");
+// Browser requests use a same-origin Next.js proxy to avoid CORS.
+// Server components can call the backend URL directly.
+const API_BASE_URL =
+  typeof window === "undefined" ? BACKEND_URL : "/api/backend";
 
 export class ApiError extends Error {
   constructor(message, status, details) {
