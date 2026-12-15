@@ -12,7 +12,7 @@ async function AllStudentsPage() {
   let errorMessage = "";
 
   try {
-    students = await api.request("/students");
+    students = await api.request("/admin/students");
     if (!Array.isArray(students)) {
       throw new Error("The students endpoint did not return an array.");
     }

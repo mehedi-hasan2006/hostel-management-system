@@ -1,3 +1,7 @@
+ "use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { AppLink, Logo, Notice } from "@/components/portal/shared";
 import { Button, Field, Icon } from "@/components/ui";
 
@@ -69,6 +73,8 @@ export function PublicLanding() {
 }
 
 export function AuthPage({ type, role, notice, setNotice }) {
+  const router = useRouter();
+  const [submitting, setSubmitting] = useState(false);
   const isRegister = type === "register";
   const isForgot = type === "forgot-password";
   const isChange = type === "change-password";
@@ -81,7 +87,7 @@ export function AuthPage({ type, role, notice, setNotice }) {
         ? "আপনার অ্যাকাউন্টের জন্য একটি নতুন পাসওয়ার্ড নির্ধারণ করুন।"
         : `${role === "admin" ? "হল প্রশাসন" : "শিক্ষার্থী পোর্টালে"} প্রবেশ করুন।`;
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
     const password = event.currentTarget.elements.namedItem("password");
     const confirmPassword = event.currentTarget.elements.namedItem("confirmPassword");
@@ -91,15 +97,58 @@ export function AuthPage({ type, role, notice, setNotice }) {
       confirmPassword.addEventListener("input", () => confirmPassword.setCustomValidity(""), { once: true });
       return;
     }
-    setNotice(
-      isForgot
-        ? "অনুরোধটি প্রস্তুত। ব্যাকএন্ড API যুক্ত হলে পাসওয়ার্ড পুনরুদ্ধার চালু হবে।"
-        : isRegister
-          ? "তথ্যগুলো ঠিক আছে। নিবন্ধন API যুক্ত না হওয়া পর্যন্ত এটি শুধু প্রিভিউ।"
-          : isChange
-            ? "ফর্মটি সঠিক। প্রিভিউ মোডে পাসওয়ার্ড পরিবর্তন পাঠানো হয় না।"
-            : "লগইন ফর্মটি সঠিক। প্রিভিউ মোডে পরিচয় যাচাই চালু নেই।",
-    );
+    if (isForgot) {
+      setNotice("পাসওয়ার্ড পুনরুদ্ধার endpoint backend OpenAPI-তে নেই।");
+      return;
+    }
+    if (isChange) {
+      setNotice("পাসওয়ার্ড পরিবর্তন endpoint backend OpenAPI-তে নেই।");
+      return;
+    }
+
+    setSubmitting(true);
+    const form = new FormData(event.currentTarget);
+    try {
+      if (isRegister) {
+        const response = await fetch("/api/backend/student/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: form.get("name"),
+            roll: Number(form.get("roll")),
+            department: form.get("department"),
+            email: form.get("email"),
+            password: form.get("password"),
+          }),
+        });
+        if (!response.ok) {
+          const body = await response.json().catch(() => ({}));
+          throw new Error(body.detail?.[0]?.msg || body.message || "নিবন্ধন ব্যর্থ হয়েছে।");
+        }
+        setNotice("নিবন্ধন সফল হয়েছে। এখন লগইন করুন।");
+        router.push("/student/login");
+      } else {
+        const response = await fetch("/api/backend/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            username: form.get("email"),
+            password: form.get("password"),
+            grant_type: "password",
+          }),
+        });
+        if (!response.ok) {
+          const body = await response.json().catch(() => ({}));
+          throw new Error(body.detail || body.message || "ইমেইল বা পাসওয়ার্ড সঠিক নয়।");
+        }
+        setNotice("লগইন সফল হয়েছে।");
+        router.push(role === "admin" ? "/admin" : "/student");
+      }
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "অনুরোধটি সম্পন্ন করা যায়নি।");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -124,18 +173,19 @@ export function AuthPage({ type, role, notice, setNotice }) {
           {notice && <Notice>{notice}</Notice>}
           <form className="form-stack" onSubmit={submit}>
             {isRegister && <Field label="পূর্ণ নাম" name="name" autoComplete="name" placeholder="আপনার নাম" required />}
+            {isRegister && <Field label="রোল" name="roll" type="number" min="1" placeholder="শিক্ষার্থী রোল" required />}
+            {isRegister && <Field label="বিভাগ" name="department" placeholder="যেমন: CST" required />}
             {!isChange && <Field label="ইমেইল ঠিকানা" name="email" type="email" autoComplete="email" placeholder="name@university.edu.bd" required />}
             {!isForgot && <Field label={isChange ? "বর্তমান পাসওয়ার্ড" : "পাসওয়ার্ড"} name="password" type="password" autoComplete={isChange ? "current-password" : isRegister ? "new-password" : "current-password"} placeholder="কমপক্ষে ৮ অক্ষর" minLength={8} required />}
             {(isRegister || isChange) && <Field label="পাসওয়ার্ড নিশ্চিত করুন" name="confirmPassword" type="password" autoComplete="new-password" placeholder="আবার পাসওয়ার্ড লিখুন" minLength={8} required />}
             {!isRegister && !isForgot && !isChange && <div className="auth-inline"><span className="check-line"><input id="remember" type="checkbox" /> <label htmlFor="remember">লগইন মনে রাখুন</label></span><AppLink href={role === "admin" ? "/admin/forgot-password" : "/auth/forgot-password"}>পাসওয়ার্ড ভুলে গেছেন?</AppLink></div>}
-            <Button type="submit" className="button-full">{isRegister ? "শিক্ষার্থী নিবন্ধন" : isForgot ? "পুনরুদ্ধার নির্দেশনা পাঠান" : isChange ? "পাসওয়ার্ড পরিবর্তন" : "লগইন"} <Icon name="chevron" size={16} /></Button>
+            <Button type="submit" className="button-full" disabled={submitting}>{submitting ? "প্রক্রিয়াধীন..." : isRegister ? "শিক্ষার্থী নিবন্ধন" : isForgot ? "পুনরুদ্ধার নির্দেশনা পাঠান" : isChange ? "পাসওয়ার্ড পরিবর্তন" : "লগইন"} <Icon name="chevron" size={16} /></Button>
           </form>
           {!isRegister && !isForgot && !isChange && (
             <div className="role-switch">{role === "admin" ? "শিক্ষার্থী?" : "হল প্রশাসক?"} <AppLink href={role === "admin" ? "/student/login" : "/admin/login"}>অন্য পোর্টালে যান</AppLink></div>
           )}
           {isForgot && <div className="role-switch">মনে পড়েছে? <AppLink href="/student/login">লগইনে ফিরে যান</AppLink></div>}
           {isRegister && <p className="terms-note">চালিয়ে গেলে আপনি হলের নিয়মাবলি মেনে চলতে সম্মত হচ্ছেন।</p>}
-          <p className="preview-caption">প্রিভিউ · কোনো পরিচয়তথ্য পাঠানো বা সংরক্ষণ করা হয় না</p>
         </div>
       </div>
     </main>

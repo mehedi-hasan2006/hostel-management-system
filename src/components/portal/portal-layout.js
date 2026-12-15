@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { navItems } from "@/lib/mock-data";
+import { navItems } from "@/lib/portal-config";
 import { Icon } from "@/components/ui";
 import { labelize, Logo, Notice } from "@/components/portal/shared";
 
@@ -21,10 +21,10 @@ function Sidebar({ role, pathname, onClose, hidden }) {
         </button>
       </div>
       <div className="workspace-picker">
-        <div className="workspace-avatar">{role === "admin" ? "ন" : "ঢা"}</div>
+        <div className="workspace-avatar">{role === "admin" ? "প্র" : "শ"}</div>
         <div>
-          <strong>শহীদ মিনার হল</strong>
-          <small>{role === "admin" ? "হল প্রশাসন" : "আবাসিক শিক্ষার্থী"}</small>
+          <strong>{role === "admin" ? "প্রশাসনিক পোর্টাল" : "শিক্ষার্থী পোর্টাল"}</strong>
+          <small>{role === "admin" ? "হল প্রশাসন" : "আবাসিক অ্যাকাউন্ট"}</small>
         </div>
         <span className="workspace-caret">⌄</span>
       </div>
@@ -60,18 +60,16 @@ function Sidebar({ role, pathname, onClose, hidden }) {
       <div className="sidebar-help">
         <div className="help-mark">?</div>
         <strong>সহায়তা প্রয়োজন?</strong>
-        <p>হল-সংক্রান্ত সহায়তার জন্য প্রশাসনের সঙ্গে যোগাযোগ করুন।</p>
-        <a href="mailto:help@hostel.example">
-          যোগাযোগ করুন <Icon name="arrow" size={13} />
+        <p>লাইভ সেবা তথ্যের জন্য বর্তমান পোর্টাল ব্যবহার করুন।</p>
+        <a href={role === "admin" ? "/admin/complaints" : "/student/complaints"}>
+          সেবা দেখুন <Icon name="arrow" size={13} />
         </a>
       </div>
       <div className="sidebar-profile">
-        <span className="profile-avatar">{role === "admin" ? "আ" : "রা"}</span>
+        <span className="profile-avatar">{role === "admin" ? "প্র" : "শ"}</span>
         <span className="profile-name">
-          <strong>{role === "admin" ? "আবদুল করিম" : "নুসরাত রহমান"}</strong>
-          <small>
-            {role === "admin" ? "হল প্রশাসক" : "শিক্ষার্থী · CSE-২৪"}
-          </small>
+          <strong>{role === "admin" ? "হল প্রশাসক" : "শিক্ষার্থী"}</strong>
+          <small>{role === "admin" ? "Admin" : "Student"}</small>
         </span>
         <Link
           href={`/${role}/profile`}
@@ -134,7 +132,7 @@ export default function PortalLayout({ pathname, role, children, notice }) {
             <Icon name="menu" size={20} />
           </button>
           <div className="topbar-crumb">
-            <span>শহীদ মিনার হল</span>
+            <span>{role === "admin" ? "প্রশাসনিক" : "শিক্ষার্থী"}</span>
             <Icon name="chevron" size={13} />
             <strong>{pageLabel}</strong>
           </div>
@@ -156,7 +154,7 @@ export default function PortalLayout({ pathname, role, children, notice }) {
           <footer className="portal-footer">
             <Logo />
             <span>আধুনিক আবাসন, আপন ব্যবস্থাপনা।</span>
-            <span>© নিবাস · প্রিভিউ</span>
+            <span>© ২০২৬ নিবাস</span>
           </footer>
         </main>
       </div>

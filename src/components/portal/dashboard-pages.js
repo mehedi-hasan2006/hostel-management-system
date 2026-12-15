@@ -1,8 +1,7 @@
 import { AppLink, PageTitle } from "@/components/portal/shared";
 import { Badge, Button, Card, Icon } from "@/components/ui";
-import { records } from "@/lib/mock-data";
 
-function StatCard({ label, value, note, icon, tone, trend }) {
+function StatCard({ label, value, note, icon, tone }) {
   return (
     <Card className="stat-card">
       <div className="stat-top">
@@ -12,305 +11,244 @@ function StatCard({ label, value, note, icon, tone, trend }) {
         </span>
       </div>
       <div className="stat-value">{value}</div>
-      <div className="stat-note">
-        <span className="stat-trend">{trend}</span> {note}
-      </div>
+      <div className="stat-note">{note}</div>
     </Card>
   );
 }
 
-function MiniBars() {
-  const heights = [34, 48, 41, 58, 45, 70, 53, 65, 48, 78, 62, 88];
-  return (
-    <div className="mini-bars" aria-label="গত বারো মাসে আসন পূরণের প্রবণতা">
-      {heights.map((height, index) => (
-        <span
-          key={index}
-          style={{ height: `${height}%` }}
-          className={index === 11 ? "bar-current" : ""}
-        />
-      ))}
-    </div>
+export function AdminDashboard({ students = [], rooms = [], DataTableComponent }) {
+  const occupiedRooms = rooms.filter((room) => room.status === "Occupied").length;
+  const availableRooms = rooms.filter((room) =>
+    ["Available", "available"].includes(room.status),
+  ).length;
+  const totalCapacity = rooms.reduce(
+    (sum, room) => sum + (Number(room.capacity) || 0),
+    0,
   );
-}
+  const recentStudents = students.slice(0, 5).map((student) => ({
+    id: student.roll ?? student.id,
+    name: student.name,
+    roll: student.roll,
+    department: student.department,
+    phone: student.phone,
+    is_active: student.is_active,
+  }));
 
-export function AdminDashboard({ DataTableComponent }) {
   return (
     <>
       <PageTitle
-        eyebrow="হল প্রশাসন · আজকের সারসংক্ষেপ"
-        title="স্বাগতম, আবদুল করিম ✳"
-        description="আপনার হলের আজকের কার্যক্রম ও জরুরি আপডেট এক নজরে।"
+        eyebrow="হল প্রশাসন · লাইভ সারসংক্ষেপ"
+        title="প্রশাসনিক ড্যাশবোর্ড"
+        description="শিক্ষার্থী ও কক্ষের বর্তমান তথ্য এক নজরে দেখুন।"
         action={
-          <Button href="/admin/students/new">
-            <Icon name="plus" size={16} /> শিক্ষার্থী যোগ করুন
+          <Button href="/admin/all-students">
+            <Icon name="people" size={16} /> শিক্ষার্থী দেখুন
           </Button>
         }
       />
-      <div className="preview-strip">
-        <span className="preview-strip-icon">i</span>
-        <span>
-          <strong>প্রিভিউ মোড।</strong> নমুনা তথ্য দেখানো হচ্ছে; পরিবর্তন
-          ব্যাকএন্ডে পাঠানো হচ্ছে না।
-        </span>
-        <AppLink href="/admin/login">
-          API-র জন্য তথ্য <Icon name="arrow" size={13} />
-        </AppLink>
-      </div>
       <div className="stats-grid">
         <StatCard
-          label="মোট আবাসিক"
-          value="২৪৮"
-          note="গত সেমিস্টারের তুলনায়"
-          trend="+১২%"
+          label="মোট শিক্ষার্থী"
+          value={String(students.length)}
+          note="লাইভ student API"
           icon="people"
           tone="sage"
         />
         <StatCard
-          label="আসন পূর্ণ"
-          value="৮৬%"
-          note="মোট ২৮৮টি আসনের মধ্যে"
-          trend="+৪%"
+          label="মোট কক্ষ"
+          value={String(rooms.length)}
+          note={`${totalCapacity}টি আসন`}
           icon="bed"
           tone="peach"
         />
         <StatCard
-          label="চলমান অভিযোগ"
-          value="১২"
-          note="৪টি জরুরি অনুরোধ"
-          trend="৩টি নতুন"
-          icon="message"
+          label="খালি কক্ষ"
+          value={String(availableRooms)}
+          note="বর্তমান availability"
+          icon="check"
           tone="lavender"
         />
         <StatCard
-          label="নতুন আবেদন"
-          value="১৮"
-          note="পর্যালোচনার অপেক্ষায়"
-          trend="আবেদন দেখুন"
+          label="পূর্ণ কক্ষ"
+          value={String(occupiedRooms)}
+          note="লাইভ room status"
           icon="clipboard"
           tone="blue"
         />
       </div>
+
       <div className="dashboard-grid">
         <Card className="occupancy-card">
           <div className="card-heading">
             <div>
-              <p className="eyebrow">হলের সার্বিক চিত্র</p>
-              <h2>আসন ব্যবস্থাপনা</h2>
+              <p className="eyebrow">কক্ষ ব্যবস্থাপনা</p>
+              <h2>লাইভ কক্ষ অবস্থা</h2>
             </div>
-            <button className="select-chip">
-              এই সেমিস্টার <span>⌄</span>
-            </button>
           </div>
           <div className="occupancy-numbers">
-            <strong>
-              ৮৬<span>%</span>
-            </strong>
+            <strong>{rooms.length}</strong>
             <div>
-              <Badge tone="green">↗ ৪.২%</Badge>
-              <small>আগের সেমিস্টারের তুলনায়</small>
+              <Badge tone="green">{availableRooms}টি খালি</Badge>
+              <small>মোট {totalCapacity}টি আসন</small>
             </div>
           </div>
-          <MiniBars />
-          <div className="chart-labels">
-            <span>জুন</span>
-            <span>জুলা</span>
-            <span>আগ</span>
-            <span>সেপ</span>
-            <span>অক্টো</span>
-            <span>নভে</span>
-            <span>ডিসে</span>
-            <span>জানু</span>
-            <span>ফেব্রু</span>
-            <span>মার্চ</span>
-            <span>এপ্রি</span>
-            <span>মে</span>
+          <div className="attention-list">
+            {rooms.slice(0, 5).map((room) => (
+              <AppLink
+                key={room.id ?? room.room_number}
+                href={`/admin/rooms/${encodeURIComponent(room.id ?? room.room_number)}`}
+                className="attention-item"
+              >
+                <span className="attention-icon attention-sage">
+                  <Icon name="bed" size={17} />
+                </span>
+                <span className="attention-text">
+                  <strong>কক্ষ {room.room_number ?? room.name ?? "—"}</strong>
+                  <small>{room.capacity ?? "—"}টি আসন · ভাড়া {room.rent_per_seat ?? "—"}</small>
+                </span>
+                <Badge tone={room.status === "Available" ? "green" : "amber"}>
+                  {room.status ?? "—"}
+                </Badge>
+              </AppLink>
+            ))}
           </div>
         </Card>
+
         <Card className="attention-card">
           <div className="card-heading">
             <div>
-              <p className="eyebrow">আপনার করণীয়</p>
-              <h2>যেসব বিষয়ে নজর দিন</h2>
+              <p className="eyebrow">দ্রুত কাজ</p>
+              <h2>প্রশাসনিক শর্টকাট</h2>
             </div>
-            <AppLink href="/admin/complaints" className="subtle-link">
-              সব দেখুন <Icon name="chevron" size={14} />
-            </AppLink>
           </div>
           <div className="attention-list">
-            <AppLink
-              href="/admin/registrations/g-01"
-              className="attention-item"
-            >
-              <span className="attention-icon attention-peach">
-                <Icon name="clipboard" size={17} />
-              </span>
-              <span className="attention-text">
-                <strong>আবেদন পর্যালোচনা</strong>
-                <small>১৮ জন শিক্ষার্থী অপেক্ষায়</small>
-              </span>
-              <Badge tone="amber">১৮</Badge>
-            </AppLink>
-            <AppLink href="/admin/complaints/h-02" className="attention-item">
-              <span className="attention-icon attention-blue">
-                <Icon name="message" size={17} />
-              </span>
-              <span className="attention-text">
-                <strong>নতুন অভিযোগ</strong>
-                <small>৪টি অনুরোধের জবাব বাকি</small>
-              </span>
-              <Badge tone="amber">৪</Badge>
+            <AppLink href="/admin/all-students" className="attention-item">
+              <span className="attention-icon attention-blue"><Icon name="people" size={17} /></span>
+              <span className="attention-text"><strong>শিক্ষার্থী ব্যবস্থাপনা</strong><small>লাইভ তালিকা ও বিস্তারিত</small></span>
+              <Icon name="chevron" size={14} />
             </AppLink>
             <AppLink href="/admin/rooms" className="attention-item">
-              <span className="attention-icon attention-sage">
-                <Icon name="bed" size={17} />
-              </span>
-              <span className="attention-text">
-                <strong>খালি আসন</strong>
-                <small>৬টি আসন বরাদ্দের জন্য প্রস্তুত</small>
-              </span>
-              <Badge tone="green">৬</Badge>
+              <span className="attention-icon attention-sage"><Icon name="bed" size={17} /></span>
+              <span className="attention-text"><strong>কক্ষ ব্যবস্থাপনা</strong><small>তালিকা ও নতুন কক্ষ</small></span>
+              <Icon name="chevron" size={14} />
+            </AppLink>
+            <AppLink href="/admin/rooms/new" className="attention-item">
+              <span className="attention-icon attention-peach"><Icon name="plus" size={17} /></span>
+              <span className="attention-text"><strong>নতুন কক্ষ যোগ</strong><small>Room API দিয়ে তৈরি</small></span>
+              <Icon name="chevron" size={14} />
             </AppLink>
           </div>
         </Card>
       </div>
+
       <Card className="table-card">
         <div className="card-heading table-heading">
           <div>
-            <p className="eyebrow">সাম্প্রতিক নিবন্ধন</p>
-            <h2>নতুন শিক্ষার্থীরা</h2>
+            <p className="eyebrow">লাইভ তথ্য</p>
+            <h2>সাম্প্রতিক শিক্ষার্থীরা</h2>
           </div>
-          <Button href="/admin/students" variant="outline">
+          <Button href="/admin/all-students" variant="outline">
             সব শিক্ষার্থী <Icon name="chevron" size={14} />
           </Button>
         </div>
-        <DataTableComponent
-          type="students"
-          data={records.students.slice(0, 3)}
-          role="admin"
-          compact
-        />
+        {recentStudents.length > 0 && DataTableComponent ? (
+          <DataTableComponent
+            type="students"
+            data={recentStudents}
+            role="admin"
+            compact
+          />
+        ) : (
+          <div className="empty-state">
+            <h3>কোনো শিক্ষার্থী পাওয়া যায়নি</h3>
+            <p>Backend থেকে লাইভ student data না এলে এখানে তথ্য দেখাবে না।</p>
+          </div>
+        )}
       </Card>
     </>
   );
 }
 
-export function StudentDashboard() {
+export function StudentDashboard({ profile = null, profileError = "" }) {
+  const name = profile?.name || "শিক্ষার্থী";
+  const roll = profile?.roll;
+  const department = profile?.department;
+
   return (
     <>
       <PageTitle
-        eyebrow="শিক্ষার্থী পোর্টাল · আপনার আবাসন"
-        title="স্বাগতম, নুসরাত ✳"
-        description="হলের প্রয়োজনীয় তথ্য ও সেবাগুলো এক নজরে দেখে নিন।"
+        eyebrow="শিক্ষার্থী পোর্টাল · ব্যক্তিগত সারসংক্ষেপ"
+        title={`স্বাগতম, ${name}`}
+        description="আপনার নিবন্ধিত তথ্য ও আবাসন সেবা এক নজরে দেখুন।"
         action={
-          <Button href="/student/complaints/new">
-            <Icon name="plus" size={16} /> অভিযোগ জানান
+          <Button href="/student/profile" variant="outline">
+            <Icon name="people" size={16} /> প্রোফাইল
           </Button>
         }
       />
-      <div className="preview-strip">
-        <span className="preview-strip-icon">i</span>
-        <span>
-          <strong>প্রিভিউ মোড।</strong> এই শিক্ষার্থী প্রোফাইলটি কোনো
-          অ্যাকাউন্টের সঙ্গে যুক্ত নয়।
-        </span>
-        <AppLink href="/student/login">
-          ইন্টিগ্রেশন তথ্য <Icon name="arrow" size={13} />
-        </AppLink>
-      </div>
       <div className="student-welcome">
         <div>
-          <p className="eyebrow">আপনার ক্যাম্পাস নিবাস</p>
-          <h2>শহীদ মিনার হল · কক্ষ ২০৪</h2>
-          <p>পড়াশোনা, বিশ্রাম আর নতুন স্বপ্নের আপন ঠিকানা।</p>
-          <Button href="/student/room" variant="dark">
-            আমার কক্ষ দেখুন <Icon name="chevron" size={14} />
+          <p className="eyebrow">লাইভ profile তথ্য</p>
+          <h2>{department || "বিভাগ উপলভ্য নয়"}</h2>
+          <p>{profileError || (roll ? `রোল: ${roll}` : "রোল API থেকে পাওয়া যাবে")}</p>
+          <Button href="/student/profile" variant="dark">
+            প্রোফাইল দেখুন <Icon name="chevron" size={14} />
           </Button>
         </div>
         <div className="welcome-illustration">
           <div className="welcome-sun" />
-          <div className="welcome-window">
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
+          <div className="welcome-window"><span /><span /><span /><span /></div>
           <div className="welcome-plant">✳</div>
           <div className="welcome-chair" />
-        </div>
-        <div className="welcome-stamp">
-          আমার
-          <br />
-          নিবাস
-          <br />
-          <span>✳</span>
         </div>
       </div>
       <div className="stats-grid student-stats">
         <StatCard
-          label="আমার কক্ষ"
-          value="২০৪"
-          note="শহীদ মিনার হল · ২য় তলা"
-          icon="bed"
+          label="রোল"
+          value={roll ? String(roll) : "—"}
+          note={department || "Department নয়"}
+          icon="clipboard"
           tone="sage"
         />
         <StatCard
-          label="আবাসন আবেদন"
-          value="অনুমোদিত"
-          note="১২ মে অনুমোদিত"
-          icon="clipboard"
+          label="অ্যাকাউন্ট"
+          value={profile?.is_active === false ? "নিষ্ক্রিয়" : profile ? "সক্রিয়" : "লগইন প্রয়োজন"}
+          note="লাইভ profile status"
+          icon="people"
           tone="peach"
         />
         <StatCard
-          label="আমার অভিযোগ"
-          value="১টি চলমান"
-          note="পড়ার কক্ষের আলো"
-          icon="message"
+          label="আমার কক্ষ"
+          value="—"
+          note="কক্ষ API contract পাওয়া যায়নি"
+          icon="bed"
           tone="lavender"
         />
       </div>
       <div className="student-bottom-grid">
         <Card className="updates-card">
           <div className="card-heading">
-            <div>
-              <p className="eyebrow">হল প্রশাসনের বার্তা</p>
-              <h2>জেনে রাখুন</h2>
-            </div>
-            <span className="update-date">আজকের আপডেট</span>
+            <div><p className="eyebrow">সেবা</p><h2>লাইভ সুবিধা</h2></div>
           </div>
           <div className="update-message">
             <span className="update-bullet" />
             <div>
-              <strong>রাত ১০টা থেকে নীরব সময়</strong>
-              <p>
-                রাত ১০টার পর কমন স্পেসে শব্দ কম রাখার অনুরোধ রইল। সবার সহযোগিতার
-                জন্য ধন্যবাদ।
-              </p>
-              <small>হল প্রশাসন · ২ ঘণ্টা আগে</small>
+              <strong>কক্ষ ও সেবার তথ্য</strong>
+              <p>কক্ষ, অভিযোগ এবং মতামত API যুক্ত হলে সেগুলো এখানে লাইভ দেখা যাবে।</p>
             </div>
           </div>
         </Card>
         <Card className="quicklinks-card">
-          <p className="eyebrow">আপনার পাশে আছি</p>
-          <h2>কীভাবে সাহায্য করতে পারি?</h2>
-          <AppLink href="/student/complaints/new" className="quick-link">
-            <span className="quick-link-icon peach-icon">
-              <Icon name="message" size={17} />
-            </span>
-            <span>
-              <strong>কিছু মেরামত দরকার?</strong>
-              <small>হল প্রশাসনকে সমস্যাটি জানান</small>
-            </span>
+          <p className="eyebrow">দ্রুত পথ</p>
+          <h2>শিক্ষার্থী সেবা</h2>
+          <AppLink href="/student/profile" className="quick-link">
+            <span className="quick-link-icon sage-icon"><Icon name="people" size={17} /></span>
+            <span><strong>আমার প্রোফাইল</strong><small>লাইভ account তথ্য</small></span>
             <Icon name="chevron" size={16} />
           </AppLink>
-          <AppLink href="/student/feedback/new" className="quick-link">
-            <span className="quick-link-icon sage-icon">
-              <Icon name="star" size={17} />
-            </span>
-            <span>
-              <strong>আপনার মতামত জানান</strong>
-              <small>আপনার মতামতে হল হবে আরও ভালো</small>
-            </span>
+          <AppLink href="/student/room" className="quick-link">
+            <span className="quick-link-icon peach-icon"><Icon name="bed" size={17} /></span>
+            <span><strong>আমার কক্ষ</strong><small>Assignment API প্রয়োজন</small></span>
             <Icon name="chevron" size={16} />
           </AppLink>
         </Card>

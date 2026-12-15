@@ -116,7 +116,7 @@ export default function NewRoomAdd() {
       };
 
       //  POST /rooms creates a room.
-      const created = await api.request("/rooms", {
+      const created = await api.request("/admin/rooms", {
         method: "POST",
         body: payload,
       });

@@ -15,7 +15,7 @@ async function Rooms() {
   let errorMessage = "";
 
   try {
-    const response = await api.request("/rooms");
+    const response = await api.request("admin/rooms");
     rooms = Array.isArray(response) ? response : response?.data;
     if (!Array.isArray(rooms)) {
       throw new Error("The rooms endpoint did not return an array.");
@@ -61,6 +61,7 @@ async function Rooms() {
                   <th>কক্ষ</th>
                   <th>হল</th>
                   <th>ধারণক্ষমতা</th>
+                  <th>প্রতি আসন ভাড়া</th>
                   <th>আবাসিক</th>
                   <th>প্রাপ্যতা</th>
                   <th aria-label="বিস্তারিত" />
@@ -86,6 +87,7 @@ async function Rooms() {
                       </td>
                       <td>{room.block ?? room.hostel_name ?? room.building ?? "—"}</td>
                       <td>{room.capacity ?? "—"}</td>
+                      <td>{room.rent_per_seat ? `${room.rent_per_seat} টাকা` : "—"}</td>
                       <td>{room.occupants ?? room.occupied ?? "—"}</td>
                       <td>
                         {status ? (

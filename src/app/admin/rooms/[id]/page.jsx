@@ -16,6 +16,7 @@ const fieldLabels = {
   building: "বিল্ডিং",
   floor: "তলা",
   capacity: "ধারণক্ষমতা",
+  rent_per_seat: "প্রতি আসন ভাড়া",
   occupants: "আবাসিক",
   occupied: "আবাসিক",
   status: "অবস্থা",
