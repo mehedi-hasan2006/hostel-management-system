@@ -58,7 +58,8 @@ API reference: [FastAPI OpenAPI JSON](https://hostel-management-system-f6yx.onre
 | --- | --- |
 | শিক্ষার্থী নিবন্ধন | `POST /student/register` |
 | Login | `POST /login` — OAuth2 form fields |
-| Admin শিক্ষার্থী তৈরি/তালিকা/বিস্তারিত | `POST/GET /admin/students`, `GET /admin/students/{roll}` |
+| Admin শিক্ষার্থী তৈরি | `POST /admin/register/student` — JSON fields: `name`, `roll`, `department`, `email`, `password` |
+| Admin শিক্ষার্থী তালিকা/বিস্তারিত | `GET /admin/students`, `GET /admin/students/{roll}` |
 | Admin কক্ষ তৈরি/তালিকা/availability | `POST/GET /admin/rooms`, `GET /admin/rooms/availability` |
 | Admin dashboard data, অভিযোগ ও মতামত | `GET /admin/students`, `GET /admin/rooms`, `GET /admin/complaints`, `PATCH /admin/complaints/{complaint_id}`, `GET /admin/feedbacks` |
 | Student profile ও room | `GET/PUT /student/profile`, `GET /student/room` |

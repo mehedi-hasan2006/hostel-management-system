@@ -574,16 +574,14 @@ function RecordFormPage({ role, type, isNew, onNotice }) {
     setSubmitting(true);
     try {
       if (isStudentForm) {
-        await api.request(apiPaths.admin.students, {
+        await api.request(apiPaths.registerStudentByAdmin, {
           method: "POST",
           body: {
             name: form.get("name"),
             roll: Number(form.get("roll")),
             department: form.get("department"),
-            phone: form.get("phone"),
-            guardian_name: form.get("guardian_name") || null,
-            guardian_phone: form.get("guardian_phone") || null,
-            address: form.get("address") || null,
+            email: form.get("email"),
+            password: form.get("password"),
           },
         });
         onNotice("নতুন শিক্ষার্থী সফলভাবে তৈরি হয়েছে।");
@@ -634,10 +632,8 @@ function RecordFormPage({ role, type, isNew, onNotice }) {
                   <Field label="পূর্ণ নাম *" name="name" required placeholder="শিক্ষার্থীর নাম" />
                   <Field label="রোল *" name="roll" type="number" min="1" required placeholder="রোল নম্বর" />
                   <Field label="বিভাগ *" name="department" required placeholder="যেমন: CST" />
-                  <Field label="মোবাইল *" name="phone" required placeholder="০১XXXXXXXXX" />
-                  <Field label="অভিভাবকের নাম" name="guardian_name" placeholder="অভিভাবকের নাম" />
-                  <Field label="অভিভাবকের মোবাইল" name="guardian_phone" placeholder="মোবাইল নম্বর" />
-                  <Field label="ঠিকানা" name="address" placeholder="ঠিকানা" />
+                  <Field label="ইমেইল *" name="email" type="email" required placeholder="student@example.com" autoComplete="email" />
+                  <Field label="পাসওয়ার্ড *" name="password" type="password" required placeholder="পাসওয়ার্ড দিন" autoComplete="new-password" />
                 </>
               ) : (
                 <>
@@ -656,7 +652,7 @@ function RecordFormPage({ role, type, isNew, onNotice }) {
               )}
             </div>
             <div className="form-footer">
-              <span>লাইভ POST API</span>
+              <span>{isStudentForm ? "POST /admin/register/student" : "লাইভ POST API"}</span>
               <Button type="submit" disabled={submitting}>
                 {submitting ? "সংরক্ষণ হচ্ছে..." : isNew ? "তৈরি করুন" : "হালনাগাদ করুন"} <Icon name="chevron" size={15} />
               </Button>
