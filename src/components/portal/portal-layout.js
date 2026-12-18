@@ -150,7 +150,7 @@ export default function PortalLayout({
               <i />
             </button>
             <Link
-              href={`/${role}/login`}
+              href="/login"
               className="topbar-logout"
               onClick={clearApiAccessToken}
             >

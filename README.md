@@ -27,10 +27,10 @@ npm.cmd run dev
 
 | অভিজ্ঞতা | Route |
 | --- | --- |
-| Public | `/`, `/auth/register`, `/auth/forgot-password` |
-| Admin | `/admin/login`, `/admin/forgot-password`, `/admin`, `/admin/profile`, `/admin/change-password` |
+| Public | `/`, `/login` (Admin/Student role selector), `/auth/register`, `/auth/forgot-password` |
+| Admin | `/admin/forgot-password`, `/admin`, `/admin/profile`, `/admin/change-password` |
 | Admin management | `/admin/all-students`, `/admin/students/new`, `/admin/students/[roll]`, `/admin/students/[roll]/edit`, `/admin/rooms`, `/admin/rooms/new`, `/admin/rooms/[room]`, `/admin/rooms/[room]/edit`, `/admin/courses`, `/admin/courses/new`, `/admin/courses/[id]`, `/admin/courses/[id]/edit`, `/admin/registrations`, `/admin/complaints`, `/admin/feedback` |
-| Student | `/student/login`, `/student`, `/student/profile`, `/student/change-password`, `/student/room` |
+| Student | `/student`, `/student/profile`, `/student/change-password`, `/student/room` |
 | Student requests | `/student/complaints`, `/student/complaints/new`, `/student/feedback`, `/student/feedback/new`, `/student/feedback/confirmation` |
 | Access states | `/unauthorized`, `/session-expired` |
 
@@ -64,7 +64,7 @@ API reference: [FastAPI OpenAPI JSON](https://hostel-management-system-f6yx.onre
 | Student profile ও room | `GET/PUT /student/profile`, `GET /student/room` |
 | Student complaint/feedback | `GET/POST /student/complaints`, `POST /student/feedbacks` |
 
-Login-এ OpenAPI `username` ও `password`-এর URL-encoded body চায়। UI-তে শিক্ষার্থীর email-কে `username` হিসেবে পাঠানো হয়েছে—backend-এ email-ই login username কি না নিশ্চিত করুন। Login response schema OpenAPI-তে সংজ্ঞায়িত নেই; বর্তমান frontend OAuth2 প্রচলিত `access_token` field আশা করে। Bearer token কেবল বর্তমান browser session-এর JavaScript memory-তে থাকে; refresh করলে আবার login লাগে। Backend-এর token lifetime, role claim ও persistence নির্দেশনা পেলে এই অংশ বদলাতে হবে। Frontend guard কোনো security boundary নয়; প্রতিটি protected endpoint-এ backend authorization বাধ্যতামূলক।
+Login-এ OpenAPI `username` ও `password`-এর URL-encoded body চায়। একক `/login` পেজে Admin/Student বেছে নিয়ে username অথবা email এবং password জমা দেওয়া যায়; role শুধু frontend-এর redirect নির্বাচন করে, প্রকৃত অনুমতি backend যাচাই করবে। Login response schema OpenAPI-তে সংজ্ঞায়িত নেই; frontend OAuth2 প্রচলিত `access_token` field আশা করে। Bearer token কেবল বর্তমান browser session-এর JavaScript memory-তে থাকে; refresh করলে আবার login লাগে। Backend-এর token lifetime, role claim ও persistence নির্দেশনা পেলে এই অংশ বদলাতে হবে। Frontend guard কোনো security boundary নয়; প্রতিটি protected endpoint-এ backend authorization বাধ্যতামূলক।
 
 ## Backend developer-এর কাছ থেকে প্রয়োজন
 

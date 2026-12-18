@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppLink, Logo, Notice } from "@/components/portal/shared";
-import { Button, Field, Icon } from "@/components/ui";
+import { Button, Field, Icon, SelectField } from "@/components/ui";
 import { api, setApiAccessToken } from "@/lib/api";
 import { apiPaths } from "@/lib/api-contract";
 
@@ -17,7 +17,7 @@ export function PublicLanding() {
           <a href="#for-everyone">কারা ব্যবহার করবেন</a>
         </nav>
         <div className="landing-actions">
-          <AppLink href="/student/login" className="nav-login">লগইন</AppLink>
+          <AppLink href="/login" className="nav-login">লগইন</AppLink>
           <Button href="/auth/register" className="nav-cta">নিবন্ধন করুন <Icon name="chevron" size={15} /></Button>
         </div>
       </header>
@@ -29,7 +29,7 @@ export function PublicLanding() {
           <p>আসন আবেদন থেকে দৈনন্দিন সেবা—শিক্ষার্থী ও হল প্রশাসনের সব প্রয়োজন এক নির্ভরযোগ্য ঠিকানায়।</p>
           <div className="hero-actions">
             <Button href="/auth/register" className="button-large">শিক্ষার্থী হিসেবে শুরু করুন <Icon name="chevron" size={17} /></Button>
-            <Button href="/admin/login" variant="text">প্রশাসনিক লগইন <Icon name="arrow" size={15} /></Button>
+            <Button href="/login" variant="text">প্রশাসনিক লগইন <Icon name="arrow" size={15} /></Button>
           </div>
           <div className="hero-social">
             <div className="avatar-stack"><span>আ</span><span>বা</span><span>হো</span><span>নিব</span></div>
@@ -66,8 +66,8 @@ export function PublicLanding() {
           <p className="eyebrow">প্রয়োজনীয় সবকিছু, এক জায়গায়</p>
           <h2>কাগজপত্র কম।<br /><span>সেবার গতি বেশি।</span></h2>
         </div>
-        <div className="feature-card"><span className="feature-icon feature-peach"><Icon name="people" /></span><h3>আবাসিক শিক্ষার্থীদের জন্য</h3><p>নিজের কক্ষ, আবেদন, অভিযোগ ও জরুরি আপডেট—সবসময় হাতের কাছে।</p><AppLink href="/student/login">শিক্ষার্থী পোর্টাল <Icon name="arrow" size={14} /></AppLink></div>
-        <div className="feature-card"><span className="feature-icon feature-sage"><Icon name="grid" /></span><h3>হল প্রশাসনের জন্য</h3><p>শিক্ষার্থী, কক্ষ, নিবন্ধন ও সেবার অনুরোধ সহজে পরিচালনা করুন।</p><AppLink href="/admin/login">প্রশাসনিক পোর্টাল <Icon name="arrow" size={14} /></AppLink></div>
+        <div className="feature-card"><span className="feature-icon feature-peach"><Icon name="people" /></span><h3>আবাসিক শিক্ষার্থীদের জন্য</h3><p>নিজের কক্ষ, আবেদন, অভিযোগ ও জরুরি আপডেট—সবসময় হাতের কাছে।</p><AppLink href="/login">শিক্ষার্থী পোর্টাল <Icon name="arrow" size={14} /></AppLink></div>
+        <div className="feature-card"><span className="feature-icon feature-sage"><Icon name="grid" /></span><h3>হল প্রশাসনের জন্য</h3><p>শিক্ষার্থী, কক্ষ, নিবন্ধন ও সেবার অনুরোধ সহজে পরিচালনা করুন।</p><AppLink href="/login">প্রশাসনিক পোর্টাল <Icon name="arrow" size={14} /></AppLink></div>
       </section>
       <footer className="landing-footer"><Logo /><span>আধুনিক আবাসন, আপন ব্যবস্থাপনা।</span><span>© ২০২৬ নিবাস · বাংলাদেশ</span></footer>
     </main>
@@ -77,6 +77,7 @@ export function PublicLanding() {
 export function AuthPage({ type, role, notice, noticeTone, setNotice }) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
+  const [selectedRole, setSelectedRole] = useState(role || "student");
   const isRegister = type === "register";
   const isForgot = type === "forgot-password";
   const isChange = type === "change-password";
@@ -87,7 +88,7 @@ export function AuthPage({ type, role, notice, noticeTone, setNotice }) {
       ? "আপনার নিবন্ধিত ইমেইল দিন—পুনরুদ্ধারের নির্দেশনা পাঠানো হবে।"
       : isChange
         ? "আপনার অ্যাকাউন্টের জন্য একটি নতুন পাসওয়ার্ড নির্ধারণ করুন।"
-        : `${role === "admin" ? "হল প্রশাসন" : "শিক্ষার্থী পোর্টালে"} প্রবেশ করুন।`;
+        : `${selectedRole === "admin" ? "হল প্রশাসন" : "শিক্ষার্থী পোর্টালে"} প্রবেশ করুন।`;
 
   async function submit(event) {
     event.preventDefault();
@@ -129,7 +130,7 @@ export function AuthPage({ type, role, notice, noticeTone, setNotice }) {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: new URLSearchParams({
-            username: form.get("email"),
+            username: form.get("username"),
             password: form.get("password"),
             grant_type: "password",
           }),
@@ -141,13 +142,16 @@ export function AuthPage({ type, role, notice, noticeTone, setNotice }) {
         }
         setApiAccessToken(loginResult.access_token);
         setNotice("লগইন সফল হয়েছে।");
-        router.push(role === "admin" ? "/admin" : "/student");
+        router.push(selectedRole === "admin" ? "/admin" : "/student");
       }
     } catch (error) {
-      setNotice(
-        error instanceof Error ? error.message : "অনুরোধটি সম্পন্ন করা যায়নি।",
-        "error",
-      );
+      const message =
+        error instanceof TypeError
+          ? "Backend-এ সংযোগ করা যাচ্ছে না। ইন্টারনেট সংযোগ এবং backend-এর অবস্থা যাচাই করুন।"
+          : error instanceof Error
+            ? error.message
+            : "অনুরোধটি সম্পন্ন করা যায়নি।";
+      setNotice(message, "error");
     } finally {
       setSubmitting(false);
     }
@@ -166,10 +170,10 @@ export function AuthPage({ type, role, notice, noticeTone, setNotice }) {
         <span className="auth-footnote">HAVEN · A CAMPUS HOME</span>
       </div>
       <div className="auth-panel">
-        {role !== "admin" && <div className="auth-panel-top"><span>{isRegister ? "আগে থেকেই অ্যাকাউন্ট আছে?" : "নিবাসে নতুন?"}</span><AppLink href={isRegister ? "/student/login" : "/auth/register"}>{isRegister ? "লগইন" : "নিবন্ধন করুন"}</AppLink></div>}
+        {!isForgot && !isChange && (isRegister || selectedRole === "student") && <div className="auth-panel-top"><span>{isRegister ? "আগে থেকেই অ্যাকাউন্ট আছে?" : "নিবাসে নতুন?"}</span><AppLink href={isRegister ? "/login" : "/auth/register"}>{isRegister ? "লগইন" : "নিবন্ধন করুন"}</AppLink></div>}
         <div className="auth-form-wrap">
           <AppLink href="/" className="back-home"><span>←</span> হোমে ফিরে যান</AppLink>
-          <p className="eyebrow">{role === "admin" ? "হল প্রশাসন" : "আপনার ক্যাম্পাস নিবাস"}</p>
+          <p className="eyebrow">{selectedRole === "admin" ? "হল প্রশাসন" : "আপনার ক্যাম্পাস নিবাস"}</p>
           <h1>{heading}</h1>
           <p className="auth-subheading">{subheading}</p>
           {notice && <Notice tone={noticeTone || "info"}>{notice}</Notice>}
@@ -177,16 +181,26 @@ export function AuthPage({ type, role, notice, noticeTone, setNotice }) {
             {isRegister && <Field label="পূর্ণ নাম" name="name" autoComplete="name" placeholder="আপনার নাম" required />}
             {isRegister && <Field label="রোল" name="roll" type="number" min="1" placeholder="শিক্ষার্থী রোল" required />}
             {isRegister && <Field label="বিভাগ" name="department" placeholder="যেমন: CST" required />}
-            {!isChange && <Field label="ইমেইল ঠিকানা" name="email" type="email" autoComplete="email" placeholder="name@university.edu.bd" required />}
-            {!isForgot && <Field label={isChange ? "বর্তমান পাসওয়ার্ড" : "পাসওয়ার্ড"} name="password" type="password" autoComplete={isChange ? "current-password" : isRegister ? "new-password" : "current-password"} placeholder="কমপক্ষে ৮ অক্ষর" minLength={8} required />}
+            {isRegister && <Field label="ইমেইল ঠিকানা" name="email" type="email" autoComplete="email" placeholder="name@university.edu.bd" required />}
+            {isForgot && <Field label="ইমেইল ঠিকানা" name="email" type="email" autoComplete="email" placeholder="name@university.edu.bd" required />}
+            {!isRegister && !isForgot && !isChange && (
+              <SelectField
+                label="অ্যাকাউন্টের ধরন"
+                name="role"
+                value={selectedRole}
+                onChange={(event) => setSelectedRole(event.target.value)}
+              >
+                <option value="student">শিক্ষার্থী</option>
+                <option value="admin">হল প্রশাসক</option>
+              </SelectField>
+            )}
+            {!isRegister && !isForgot && !isChange && <Field label="ইউজারনেম বা ইমেইল" name="username" type="text" autoComplete="username" placeholder="আপনার ইউজারনেম বা ইমেইল" required />}
+            {!isForgot && <Field label={isChange ? "বর্তমান পাসওয়ার্ড" : "পাসওয়ার্ড"} name="password" type="password" autoComplete={isChange ? "current-password" : isRegister ? "new-password" : "current-password"} placeholder={isRegister || isChange ? "কমপক্ষে ৮ অক্ষর" : "আপনার পাসওয়ার্ড"} minLength={isRegister || isChange ? 8 : undefined} required />}
             {(isRegister || isChange) && <Field label="পাসওয়ার্ড নিশ্চিত করুন" name="confirmPassword" type="password" autoComplete="new-password" placeholder="আবার পাসওয়ার্ড লিখুন" minLength={8} required />}
-            {!isRegister && !isForgot && !isChange && <div className="auth-inline"><span className="check-line"><input id="remember" type="checkbox" /> <label htmlFor="remember">লগইন মনে রাখুন</label></span><AppLink href={role === "admin" ? "/admin/forgot-password" : "/auth/forgot-password"}>পাসওয়ার্ড ভুলে গেছেন?</AppLink></div>}
+            {!isRegister && !isForgot && !isChange && <div className="auth-inline"><AppLink href="/auth/forgot-password">পাসওয়ার্ড ভুলে গেছেন?</AppLink></div>}
             <Button type="submit" className="button-full" disabled={submitting}>{submitting ? "প্রক্রিয়াধীন..." : isRegister ? "শিক্ষার্থী নিবন্ধন" : isForgot ? "পুনরুদ্ধার নির্দেশনা পাঠান" : isChange ? "পাসওয়ার্ড পরিবর্তন" : "লগইন"} <Icon name="chevron" size={16} /></Button>
           </form>
-          {!isRegister && !isForgot && !isChange && (
-            <div className="role-switch">{role === "admin" ? "শিক্ষার্থী?" : "হল প্রশাসক?"} <AppLink href={role === "admin" ? "/student/login" : "/admin/login"}>অন্য পোর্টালে যান</AppLink></div>
-          )}
-          {isForgot && <div className="role-switch">মনে পড়েছে? <AppLink href="/student/login">লগইনে ফিরে যান</AppLink></div>}
+          {isForgot && <div className="role-switch">মনে পড়েছে? <AppLink href="/login">লগইনে ফিরে যান</AppLink></div>}
           {isRegister && <p className="terms-note">চালিয়ে গেলে আপনি হলের নিয়মাবলি মেনে চলতে সম্মত হচ্ছেন।</p>}
         </div>
       </div>

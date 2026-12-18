@@ -11,7 +11,7 @@ import {
 export default function RoleGuard({ role, children }) {
   const pathname = usePathname();
   const router = useRouter();
-  const loginPath = `/${role}/login`;
+  const loginPath = "/login";
   const isPublicRoute =
     pathname === loginPath ||
     (role === "admin" && pathname === "/admin/forgot-password");

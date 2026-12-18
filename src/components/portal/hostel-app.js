@@ -1142,11 +1142,8 @@ function AdminGuardMessage({ expired }) {
             : "চালিয়ে যেতে অনুমোদিত অ্যাকাউন্ট দিয়ে লগইন করুন। ব্যাকএন্ড ব্যবহারকারীর ভূমিকা যাচাই করবে।"}
         </p>
         <div className="confirmation-actions">
-          <Button href="/student/login" variant="outline">
-            শিক্ষার্থী লগইন
-          </Button>
-          <Button href="/admin/login">
-            প্রশাসনিক লগইন <Icon name="chevron" size={14} />
+          <Button href="/login">
+            লগইন পৃষ্ঠায় যান <Icon name="chevron" size={14} />
           </Button>
         </div>
       </Card>
@@ -1408,6 +1405,7 @@ export default function HostelAppShell() {
   );
   const isPublic =
     pathname === "/" ||
+    pathname === "/login" ||
     pathname.startsWith("/auth/") ||
     pathname === "/admin/login" ||
     pathname === "/admin/forgot-password" ||
