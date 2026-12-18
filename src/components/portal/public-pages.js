@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppLink, Logo, Notice } from "@/components/portal/shared";
 import { Button, Field, Icon } from "@/components/ui";
+import { api, setApiAccessToken } from "@/lib/api";
+import { apiPaths } from "@/lib/api-contract";
 
 export function PublicLanding() {
   return (
@@ -30,8 +32,8 @@ export function PublicLanding() {
             <Button href="/admin/login" variant="text">প্রশাসনিক লগইন <Icon name="arrow" size={15} /></Button>
           </div>
           <div className="hero-social">
-            <div className="avatar-stack"><span>রা</span><span>হো</span><span>কা</span><span>+২k</span></div>
-            <div><strong>শিক্ষার্থীদের কথা ভেবেই তৈরি</strong><small>ক্যাম্পাস জীবনে সহজ সেবা, নিশ্চিন্তে।</small></div>
+            <div className="avatar-stack"><span>আ</span><span>বা</span><span>হো</span><span>নিব</span></div>
+            <div><strong>শিক্ষার্থী ও প্রশাসনের জন্য</strong><small>ক্যাম্পাস জীবনে সহজ সেবা, নিশ্চিন্তে।</small></div>
           </div>
         </div>
         <div className="hero-art" aria-label="বাংলাদেশি আবাসিক হলের চিত্র">
@@ -47,8 +49,8 @@ export function PublicLanding() {
           <div className="art-tree tree-left"><i /><b /></div>
           <div className="art-tree tree-right"><i /><b /></div>
           <div className="art-path" />
-          <div className="floating-note note-top"><span className="note-icon"><Icon name="check" size={16} /></span><span><strong>আসন বরাদ্দ নিশ্চিত</strong><small>আপনার আবেদন অনুমোদিত হয়েছে</small></span></div>
-          <div className="floating-note note-bottom"><span className="weather-sun">☀</span><span><strong>আপনার আপন ঠিকানা</strong><small>ঢাকা · আবাসিক হল</small></span></div>
+          <div className="floating-note note-top"><span className="note-icon"><Icon name="check" size={16} /></span><span><strong>আবাসনের তথ্য</strong><small>নিজের কক্ষ ও সেবা এক জায়গায়</small></span></div>
+          <div className="floating-note note-bottom"><span className="weather-sun">☀</span><span><strong>আপনার আপন ঠিকানা</strong><small>হলসেবা, সহজ ব্যবস্থাপনা</small></span></div>
           <div className="art-caption">নতুন স্বপ্নের ঠিকানা <span>✳</span></div>
         </div>
       </section>
@@ -72,7 +74,7 @@ export function PublicLanding() {
   );
 }
 
-export function AuthPage({ type, role, notice, setNotice }) {
+export function AuthPage({ type, role, notice, noticeTone, setNotice }) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const isRegister = type === "register";
@@ -98,11 +100,11 @@ export function AuthPage({ type, role, notice, setNotice }) {
       return;
     }
     if (isForgot) {
-      setNotice("পাসওয়ার্ড পুনরুদ্ধার endpoint backend OpenAPI-তে নেই।");
+      setNotice("পাসওয়ার্ড পুনরুদ্ধার endpoint backend OpenAPI-তে নেই।", "info");
       return;
     }
     if (isChange) {
-      setNotice("পাসওয়ার্ড পরিবর্তন endpoint backend OpenAPI-তে নেই।");
+      setNotice("পাসওয়ার্ড পরিবর্তন endpoint backend OpenAPI-তে নেই।", "info");
       return;
     }
 
@@ -110,25 +112,20 @@ export function AuthPage({ type, role, notice, setNotice }) {
     const form = new FormData(event.currentTarget);
     try {
       if (isRegister) {
-        const response = await fetch("/api/backend/student/register", {
+        await api.request(apiPaths.registerStudent, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+          body: {
             name: form.get("name"),
             roll: Number(form.get("roll")),
             department: form.get("department"),
             email: form.get("email"),
             password: form.get("password"),
-          }),
+          },
         });
-        if (!response.ok) {
-          const body = await response.json().catch(() => ({}));
-          throw new Error(body.detail?.[0]?.msg || body.message || "নিবন্ধন ব্যর্থ হয়েছে।");
-        }
         setNotice("নিবন্ধন সফল হয়েছে। এখন লগইন করুন।");
-        router.push("/student/login");
+        event.currentTarget.reset();
       } else {
-        const response = await fetch("/api/backend/login", {
+        const loginResult = await api.request(apiPaths.login, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: new URLSearchParams({
@@ -137,15 +134,20 @@ export function AuthPage({ type, role, notice, setNotice }) {
             grant_type: "password",
           }),
         });
-        if (!response.ok) {
-          const body = await response.json().catch(() => ({}));
-          throw new Error(body.detail || body.message || "ইমেইল বা পাসওয়ার্ড সঠিক নয়।");
+        if (!loginResult?.access_token) {
+          throw new Error(
+            "লগইন response-এ access_token পাওয়া যায়নি। Backend OAuth2 token response যাচাই করুন।",
+          );
         }
+        setApiAccessToken(loginResult.access_token);
         setNotice("লগইন সফল হয়েছে।");
         router.push(role === "admin" ? "/admin" : "/student");
       }
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "অনুরোধটি সম্পন্ন করা যায়নি।");
+      setNotice(
+        error instanceof Error ? error.message : "অনুরোধটি সম্পন্ন করা যায়নি।",
+        "error",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -170,7 +172,7 @@ export function AuthPage({ type, role, notice, setNotice }) {
           <p className="eyebrow">{role === "admin" ? "হল প্রশাসন" : "আপনার ক্যাম্পাস নিবাস"}</p>
           <h1>{heading}</h1>
           <p className="auth-subheading">{subheading}</p>
-          {notice && <Notice>{notice}</Notice>}
+          {notice && <Notice tone={noticeTone || "info"}>{notice}</Notice>}
           <form className="form-stack" onSubmit={submit}>
             {isRegister && <Field label="পূর্ণ নাম" name="name" autoComplete="name" placeholder="আপনার নাম" required />}
             {isRegister && <Field label="রোল" name="roll" type="number" min="1" placeholder="শিক্ষার্থী রোল" required />}

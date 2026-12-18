@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { navItems } from "@/lib/portal-config";
 import { Icon } from "@/components/ui";
 import { labelize, Logo, Notice } from "@/components/portal/shared";
+import { clearApiAccessToken } from "@/lib/api";
 
 function Sidebar({ role, pathname, onClose, hidden }) {
   const items = navItems[role];
@@ -83,7 +84,13 @@ function Sidebar({ role, pathname, onClose, hidden }) {
   );
 }
 
-export default function PortalLayout({ pathname, role, children, notice }) {
+export default function PortalLayout({
+  pathname,
+  role,
+  children,
+  notice,
+  noticeTone,
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const segments = pathname.split("/").filter(Boolean);
@@ -142,14 +149,18 @@ export default function PortalLayout({ pathname, role, children, notice }) {
               <Icon name="bell" size={18} />
               <i />
             </button>
-            <Link href="/" className="topbar-logout">
+            <Link
+              href={`/${role}/login`}
+              className="topbar-logout"
+              onClick={clearApiAccessToken}
+            >
               <Icon name="logout" size={16} />
               <span>লগআউট</span>
             </Link>
           </div>
         </header>
         <main className="portal-content">
-          {notice && <Notice tone="success">{notice}</Notice>}
+          {notice && <Notice tone={noticeTone || "info"}>{notice}</Notice>}
           {children}
           <footer className="portal-footer">
             <Logo />

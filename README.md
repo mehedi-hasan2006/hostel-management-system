@@ -1,53 +1,81 @@
 # নিবাস — হোস্টেল ব্যবস্থাপনা
 
-বাংলাদেশের হোস্টেল প্রশাসক ও শিক্ষার্থীদের জন্য responsive Next.js frontend preview। বাংলা interface, Noto Sans Bengali web font, এবং বাংলাদেশভিত্তিক নমুনা তথ্য ব্যবহার করা হয়েছে। ফর্মগুলো client-side preview; এগুলো অ্যাকাউন্ট তৈরি, তথ্য সংরক্ষণ বা API request করে না।
+শিক্ষার্থী ও হল প্রশাসনের জন্য বাংলা-ভিত্তিক responsive Next.js frontend। এখানে কোনো backend বা database নেই; সব লাইভ তথ্য Python FastAPI service থেকে আসে।
 
-## Run locally
+## চালু করুন
 
 ```powershell
 npm.cmd install
 Copy-Item .env.example .env.local
+```
+
+`.env.local`-এ backend-এর base URL দিন:
+
+```env
+NEXT_PUBLIC_API_BASE_URL=https://your-fastapi-server.example
+```
+
+তারপর:
+
+```powershell
 npm.cmd run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Set `NEXT_PUBLIC_API_BASE_URL` in `.env.local` once the Python backend is available. The API base URL is intentionally blank until the backend developer provides the contract.
+ব্রাউজারে [http://localhost:3000](http://localhost:3000) খুলুন। যাচাইয়ের জন্য `npm.cmd run lint` এবং `npm.cmd run build` চালান। Browser-এর API request Next.js rewrite দিয়ে `/api/backend`-এ যায়; তাই browser-এ আলাদা CORS setup লাগে না।
 
-## Routes
+## পেজ ম্যাপ
 
-| Area | Pages |
+| অভিজ্ঞতা | Route |
 | --- | --- |
-| Public | `/`, `/auth/register`, `/auth/forgot-password`, `/admin/login`, `/student/login` |
-| Admin | `/admin`, `/admin/login`, `/admin/forgot-password`, `/admin/profile`, `/admin/change-password`, `/admin/courses`, `/admin/students`, `/admin/rooms`, `/admin/registrations`, `/admin/complaints`, `/admin/feedback` |
-| Student | `/student`, `/student/profile`, `/student/change-password`, `/student/room`, `/student/complaints`, `/student/feedback` |
-| Record flows | Admin list, `/new`, `/[id]`, and `/[id]/edit` pages for courses/students/rooms; detail and status-preview pages for registrations/complaints/feedback; student complaint and feedback submission flows |
+| Public | `/`, `/auth/register`, `/auth/forgot-password` |
+| Admin | `/admin/login`, `/admin/forgot-password`, `/admin`, `/admin/profile`, `/admin/change-password` |
+| Admin management | `/admin/all-students`, `/admin/students/new`, `/admin/students/[roll]`, `/admin/students/[roll]/edit`, `/admin/rooms`, `/admin/rooms/new`, `/admin/rooms/[room]`, `/admin/rooms/[room]/edit`, `/admin/courses`, `/admin/courses/new`, `/admin/courses/[id]`, `/admin/courses/[id]/edit`, `/admin/registrations`, `/admin/complaints`, `/admin/feedback` |
+| Student | `/student/login`, `/student`, `/student/profile`, `/student/change-password`, `/student/room` |
+| Student requests | `/student/complaints`, `/student/complaints/new`, `/student/feedback`, `/student/feedback/new`, `/student/feedback/confirmation` |
 | Access states | `/unauthorized`, `/session-expired` |
 
-## Frontend structure
+Course CRUD, registration decision, password reset/change, Admin profile, student update এবং room update-এর জন্য OpenAPI-তে endpoint নেই। সংশ্লিষ্ট UI তাই contract-needed state দেখায় এবং কোনো unsupported request পাঠায় না।
 
-- `src/app/`: App Router file-system routes, root layout, and global styles. Public/auth routes are explicit; `/admin/[...segments]` and `/student/[...segments]` handle role-specific nested feature and record flows.
-- `src/app/bangladesh-theme.css`: Bangladesh-focused color, typography, responsive layout, and component theme.
-- `src/app/layout.js`: Bengali locale metadata and self-hosted Noto Sans Bengali font setup.
-- `src/components/portal/hostel-page.js`: Shared route-page wrapper and loading boundary.
-- `src/components/portal/hostel-app.js`: Interactive portal shell, navigation, and route-to-feature composition.
-- `src/components/portal/public-pages.js`: Public landing page and reusable login/registration/reset form screen.
-- `src/components/portal/dashboard-pages.js`: Separate Admin and Student dashboard components.
-- `src/components/portal/portal-layout.js`: Responsive role-specific sidebar and shared portal shell.
-- `src/components/portal/shared.js`: Shared portal branding, titles, notices, links, and status presentation.
-- `src/components/ui.jsx`: Reusable accessible controls styled in the shadcn/ui pattern.
-- `src/lib/mock-data.js`: Temporary UI sample records and navigation.
-- `src/lib/api.js`: Backend API client and common HTTP error handling.
-- `src/lib/access.js`: Contract-agnostic route access-state resolver.
+## Beginner-friendly source map
 
-## Backend integration assumptions
+- `src/app/`: URL অনুযায়ী page files; `admin/layout.js` ও `student/layout.js` client-side session gate ব্যবহার করে।
+- `src/components/portal/hostel-app.js`: feature page dispatcher, form actions, live list/detail UI।
+- `src/components/portal/public-pages.js`: public landing, login, student registration এবং password-related forms।
+- `src/components/portal/dashboard-pages.js`: আলাদা Admin ও Student dashboard।
+- `src/components/portal/portal-layout.js`: responsive navigation, shared portal frame ও sign-out action।
+- `src/components/portal/role-guard.js`: login gate; আসল permission অবশ্যই backend-এ যাচাই করতে হবে।
+- `src/components/ui.jsx`: পুনর্ব্যবহারযোগ্য button, card, badge এবং form control।
+- `src/lib/api.js`: shared fetch client, bearer header, FastAPI error handling।
+- `src/lib/api-contract.js`: OpenAPI-তে থাকা endpoint path-গুলো; backend path বদলালে এখানে আপডেট করুন।
+- `src/lib/portal-config.js`: sidebar ও feature labels।
+- `src/app/globals.css`, `src/app/bangladesh-theme.css`: layout ও theme styles।
 
-No endpoint paths, request/response fields, OAuth flow, or JWT storage mechanism have been assumed. Share the backend contract before wiring forms or sample records to live data. Replace the sample data in `src/lib/mock-data.js` with API responses and call `api.request(path, options)` with paths from that contract. `createApiClient({ getAuthHeaders })` accepts an auth-header provider so token handling can follow the agreed client contract without this frontend selecting a storage strategy.
+## FastAPI contract-এ সংযুক্ত
 
-The backend should define:
+API reference: [FastAPI OpenAPI JSON](https://hostel-management-system-f6yx.onrender.com/openapi.json).
 
-- OAuth2 sign-in, sign-out, session/refresh behavior, and token/header handling.
-- Registration, password reset/change, and profile request/response schemas.
-- Admin/student role claims and authorization failures.
-- Course, student, room, registration, complaint, and feedback endpoint paths, schemas, pagination/filtering, and allowed status transitions.
-- Validation-error response format and session-expired behavior.
+| কাজ | Endpoint |
+| --- | --- |
+| শিক্ষার্থী নিবন্ধন | `POST /student/register` |
+| Login | `POST /login` — OAuth2 form fields |
+| Admin শিক্ষার্থী তৈরি/তালিকা/বিস্তারিত | `POST/GET /admin/students`, `GET /admin/students/{roll}` |
+| Admin কক্ষ তৈরি/তালিকা/availability | `POST/GET /admin/rooms`, `GET /admin/rooms/availability` |
+| Admin dashboard data, অভিযোগ ও মতামত | `GET /admin/students`, `GET /admin/rooms`, `GET /admin/complaints`, `PATCH /admin/complaints/{complaint_id}`, `GET /admin/feedbacks` |
+| Student profile ও room | `GET/PUT /student/profile`, `GET /student/room` |
+| Student complaint/feedback | `GET/POST /student/complaints`, `POST /student/feedbacks` |
 
-Until that contract is supplied, all records and form outcomes are preview-only. `/unauthorized` and `/session-expired` are prepared access-state screens; secure route enforcement must use the backend-verified session contract. `resolveRouteAccess` accepts integration-time booleans rather than assuming a session payload shape.
+Login-এ OpenAPI `username` ও `password`-এর URL-encoded body চায়। UI-তে শিক্ষার্থীর email-কে `username` হিসেবে পাঠানো হয়েছে—backend-এ email-ই login username কি না নিশ্চিত করুন। Login response schema OpenAPI-তে সংজ্ঞায়িত নেই; বর্তমান frontend OAuth2 প্রচলিত `access_token` field আশা করে। Bearer token কেবল বর্তমান browser session-এর JavaScript memory-তে থাকে; refresh করলে আবার login লাগে। Backend-এর token lifetime, role claim ও persistence নির্দেশনা পেলে এই অংশ বদলাতে হবে। Frontend guard কোনো security boundary নয়; প্রতিটি protected endpoint-এ backend authorization বাধ্যতামূলক।
+
+## Backend developer-এর কাছ থেকে প্রয়োজন
+
+- Login success response (`access_token`, `token_type`) এবং email/username contract।
+- Student/admin role claim, session expiry, refresh এবং logout contract।
+- Password reset/change এবং Admin profile read/update endpoints।
+- Course ও registration CRUD/list/status endpoints এবং অনুমোদিত status values।
+- Student update/delete এবং Room detail/update/delete endpoints।
+- Feedback list/detail/response schemas এবং Student-এর নিজের feedback list endpoint।
+- `GET /admin/summary` ও `GET /admin/rooms/availability`-এর response schema; endpoint থাকলেও response schema না থাকায় dashboard-এ এখনো ব্যবহার করা হয়নি।
+- সব response field, তালিকার pagination/filtering এবং validation error structure। OpenAPI-তে অনেক success response `{}` হিসেবে আছে; UI তাই list response-এর জন্য raw array অথবা `{ data: [...] }` সাময়িকভাবে সামলায়।
+- Student registration status কোন response field থেকে আসবে।
+
+এসব contract না থাকা feature-গুলো placeholder state দেখায়—নমুনা record দিয়ে সফল API action দেখায় না। API base URL ছাড়া request করলে client স্পষ্ট configuration error দেখায়।

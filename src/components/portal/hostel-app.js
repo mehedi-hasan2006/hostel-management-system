@@ -1,9 +1,11 @@
 ﻿"use client";
 
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { sectionConfig } from "@/lib/portal-config";
 import { api, ApiError } from "@/lib/api";
+import { apiPaths } from "@/lib/api-contract";
+import { getListData, getRecordData } from "@/lib/api-response";
 import { Badge, Button, Card, Field, Icon, SelectField } from "@/components/ui";
 import {
   AppLink,
@@ -42,6 +44,9 @@ function DataTable({ type, data, role, compact = false }) {
           ["name", "নাম"],
           ["department", "বিভাগ"],
           ["phone", "মোবাইল"],
+          ...(data.some((record) => "registration_status" in record)
+            ? [["registration_status", "নিবন্ধনের অবস্থা"]]
+            : []),
           ["is_active", "অবস্থা"],
         ]
       : type === "rooms"
@@ -51,6 +56,20 @@ function DataTable({ type, data, role, compact = false }) {
             ["rent_per_seat", "প্রতি আসন ভাড়া"],
             ["status", "অবস্থা"],
           ]
+        : type === "complaints"
+          ? [
+              ["id", "আইডি"],
+              ["description", "অভিযোগ"],
+              ["status", "অবস্থা"],
+              ["created_at", "তারিখ"],
+            ]
+          : type === "feedback"
+            ? [
+                ["id", "আইডি"],
+                ["description", "মতামত"],
+                ["rating", "রেটিং"],
+                ["created_at", "তারিখ"],
+              ]
         : [];
   if (liveColumns.length === 0)
     return (
@@ -77,7 +96,7 @@ function DataTable({ type, data, role, compact = false }) {
             const identifier =
               type === "students"
                 ? record.roll ?? record.id
-                : record.id ?? record.room_number;
+                : record.id ?? record.room_id ?? record.room_number;
             const href =
               type === "students"
                 ? `/admin/all-students/${encodeURIComponent(identifier)}`
@@ -86,7 +105,9 @@ function DataTable({ type, data, role, compact = false }) {
               <tr key={identifier ?? JSON.stringify(record)}>
                 {liveColumns.map(([key], index) => (
                   <td key={key}>
-                    {key === "status" || key === "is_active" ? (
+                    {key === "status" ||
+                    key === "registration_status" ||
+                    key === "is_active" ? (
                       <Badge
                         tone={
                           key === "is_active"
@@ -147,21 +168,27 @@ function ListingPage({ type, role }) {
       setData(noRecords);
       try {
         if (role === "admin" && type === "students") {
-          const response = await api.request("/admin/students");
-          if (active) setData(Array.isArray(response) ? response : []);
+          const response = await api.request(apiPaths.admin.students);
+          if (active) setData(getListData(response, "Students"));
         } else if (role === "admin" && type === "rooms") {
-          const response = await api.request("/admin/rooms");
-          if (active) {
-            const rooms = Array.isArray(response) ? response : response?.data;
-            setData(Array.isArray(rooms) ? rooms : []);
-          }
+          const response = await api.request(apiPaths.admin.rooms);
+          if (active) setData(getListData(response, "Rooms"));
+        } else if (role === "admin" && type === "complaints") {
+          const response = await api.request(apiPaths.admin.complaints);
+          if (active) setData(getListData(response, "Complaints"));
+        } else if (role === "admin" && type === "feedback") {
+          const response = await api.request(apiPaths.admin.feedback);
+          if (active) setData(getListData(response, "Feedback"));
+        } else if (role === "student" && type === "complaints") {
+          const response = await api.request(apiPaths.student.complaints);
+          if (active) setData(getListData(response, "Complaints"));
         } else {
           setLoadError("এই ফিচারের লাইভ API contract backend থেকে এখনও যোগ হয়নি।");
         }
       } catch (error) {
         if (active) {
           setLoadError(
-            error instanceof ApiError
+            error instanceof Error
               ? error.message
               : "লাইভ তথ্য সংযুক্ত করা যায়নি।",
           );
@@ -189,7 +216,11 @@ function ListingPage({ type, role }) {
   );
   const statusOptions = [
     "All statuses",
-    ...new Set(data.map((item) => item.status)),
+    ...new Set(
+      data
+        .map((item) => item.status)
+        .filter((status) => typeof status === "string" && status.length > 0),
+    ),
   ];
   const canAdd =
     role === "admin" && ["courses", "students", "rooms"].includes(type);
@@ -212,7 +243,7 @@ function ListingPage({ type, role }) {
         }
       />
       {loading && <Notice>লাইভ তথ্য আনা হচ্ছে...</Notice>}
-      {loadError && <Notice>{loadError}</Notice>}
+      {loadError && <Notice tone="error">{loadError}</Notice>}
       <Card className="list-card">
         <div className="list-toolbar">
           <label className="search-field">
@@ -270,10 +301,10 @@ function ProfilePage({ role, onNotice }) {
     if (role !== "student") return;
     let active = true;
     api
-      .request("/profile")
+      .request(apiPaths.student.profile)
       .then((response) => {
         if (!active) return;
-        setProfile(response?.profile ?? response?.data ?? response);
+        setProfile(getRecordData(response, "profile"));
       })
       .catch((error) => {
         if (active) {
@@ -294,10 +325,11 @@ function ProfilePage({ role, onNotice }) {
 
   const initialValues = {
     name: profile?.name || "",
-    email: profile?.email || "",
     phone: profile?.phone || "",
     course: profile?.department || "",
-    studentId: profile?.roll ? String(profile.roll) : "",
+    guardian_name: profile?.guardian_name || "",
+    guardian_phone: profile?.guardian_phone || "",
+    address: profile?.address || "",
   };
   return (
     <>
@@ -312,37 +344,51 @@ function ProfilePage({ role, onNotice }) {
         }
       />
       {loading && <Notice>লাইভ profile তথ্য আনা হচ্ছে...</Notice>}
-      {profileError && <Notice>{profileError}</Notice>}
+      {profileError && <Notice tone="error">{profileError}</Notice>}
       <Card className="form-card">
         <div className="profile-header">
           <span className="profile-avatar profile-avatar-large">
-            {role === "admin" ? "আক" : "নু"}
+            {profile?.name?.slice(0, 2) || "নিব"}
           </span>
           <div>
-            <h2>{role === "admin" ? "আবদুল করিম" : "নুসরাত রহমান"}</h2>
+            <h2>{profile?.name || "প্রোফাইল তথ্য পাওয়া যায়নি"}</h2>
             <p>
-              {role === "admin" ? "হল প্রশাসক" : "কম্পিউটার বিজ্ঞান · ২য় বর্ষ"}
+              {role === "admin"
+                ? "Admin profile API backend contract-এ নেই"
+                : profile?.department || "বিভাগের তথ্য পাওয়া যায়নি"}
             </p>
           </div>
-          <Badge tone="green">সক্রিয়</Badge>
+          {typeof profile?.is_active === "boolean" && (
+            <Badge tone={profile.is_active ? "green" : "neutral"}>
+              {profile.is_active ? "সক্রিয়" : "নিষ্ক্রিয়"}
+            </Badge>
+          )}
         </div>
-        <FormPanel
-          title="ব্যক্তিগত তথ্য"
-          submitLabel="তথ্য সংরক্ষণ করুন"
-          fields={[
-            ["পূর্ণ নাম", "name", "text"],
-            ["ইমেইল ঠিকানা", "email", "email"],
-            ["মোবাইল নম্বর", "phone", "tel"],
-            ...(role === "student"
-              ? [
-                  ["বিভাগ", "course", "text"],
-                  ["শিক্ষার্থী আইডি", "studentId", "text"],
-                ]
-              : [["পদবি", "role", "text"]]),
-          ]}
-          initialValues={initialValues}
-          onNotice={onNotice}
-        />
+        {role === "student" && profile ? (
+          <FormPanel
+            key="student-profile-loaded"
+            title="ব্যক্তিগত তথ্য"
+            submitLabel="তথ্য সংরক্ষণ করুন"
+            fields={[
+              ["পূর্ণ নাম", "name", "text"],
+              ["মোবাইল নম্বর", "phone", "tel"],
+              ["বিভাগ", "course", "text"],
+              ["অভিভাবকের নাম", "guardian_name", "text"],
+              ["অভিভাবকের মোবাইল", "guardian_phone", "tel"],
+              ["ঠিকানা", "address", "textarea"],
+            ]}
+            initialValues={initialValues}
+            role={role}
+            onNotice={onNotice}
+            type="profile"
+          />
+        ) : (
+          <Notice>
+            {role === "admin"
+              ? "Admin profile endpoint backend OpenAPI-তে নেই।"
+              : profileError || "প্রোফাইল তথ্য লোড হলে সম্পাদনার ফর্ম দেখাবে।"}
+          </Notice>
+        )}
       </Card>
     </>
   );
@@ -355,13 +401,15 @@ function FormPanel({
   onNotice,
   onSuccess,
   type,
+  role,
   initialValues = {},
 }) {
   return (
     <form
       className="form-panel"
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault();
+        const form = new FormData(event.currentTarget);
         const password =
           event.currentTarget.elements.namedItem("newPassword") ||
           event.currentTarget.elements.namedItem("password");
@@ -381,8 +429,54 @@ function FormPanel({
           );
           return;
         }
-        onNotice("এই ফর্মের লাইভ API contract backend থেকে এখনও যোগ হয়নি।");
-        if (onSuccess) onSuccess();
+        try {
+          if (type === "profile" && role === "student") {
+            const response = await api.request(apiPaths.student.profile, {
+              method: "PUT",
+              body: {
+                name: form.get("name") || null,
+                department: form.get("course") || null,
+                phone: form.get("phone") || null,
+                guardian_name: form.get("guardian_name") || null,
+                guardian_phone: form.get("guardian_phone") || null,
+                address: form.get("address") || null,
+              },
+            });
+            onNotice("প্রোফাইল সফলভাবে সংরক্ষণ হয়েছে।");
+            if (onSuccess) onSuccess(response);
+            return;
+          }
+          if (type === "complaints" && role === "student") {
+            await api.request(apiPaths.student.complaints, {
+              method: "POST",
+              body: { description: form.get("description") },
+            });
+            onNotice("অভিযোগটি সফলভাবে জমা হয়েছে।");
+            if (onSuccess) onSuccess();
+            return;
+          }
+          if (type === "feedback" && role === "student") {
+            await api.request(apiPaths.student.feedback, {
+              method: "POST",
+              body: {
+                description: form.get("description"),
+                rating: Number(String(form.get("rating")).split(" ")[0]),
+              },
+            });
+            onNotice("আপনার মতামত সফলভাবে জমা হয়েছে।");
+            if (onSuccess) onSuccess();
+            return;
+          }
+          onNotice("এই ফর্মের লাইভ API contract backend থেকে এখনও যোগ হয়নি।", "info");
+          if (onSuccess) onSuccess();
+        } catch (error) {
+          onNotice(
+            error instanceof ApiError
+              ? error.message
+              : "তথ্যটি সংরক্ষণ করা যায়নি।",
+            "error",
+          );
+        }
       }}
     >
       {title && (
@@ -467,8 +561,58 @@ function FormPanel({
   );
 }
 
-function RecordFormPage({ role, type, isNew, onNotice, pathname }) {
+function RecordFormPage({ role, type, isNew, onNotice }) {
   const config = sectionConfig[type];
+  const isStudentForm = type === "students";
+  const isRoomForm = type === "rooms";
+  const [submitting, setSubmitting] = useState(false);
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!isNew || (!isStudentForm && !isRoomForm)) return;
+    const form = new FormData(event.currentTarget);
+    setSubmitting(true);
+    try {
+      if (isStudentForm) {
+        await api.request(apiPaths.admin.students, {
+          method: "POST",
+          body: {
+            name: form.get("name"),
+            roll: Number(form.get("roll")),
+            department: form.get("department"),
+            phone: form.get("phone"),
+            guardian_name: form.get("guardian_name") || null,
+            guardian_phone: form.get("guardian_phone") || null,
+            address: form.get("address") || null,
+          },
+        });
+        onNotice("নতুন শিক্ষার্থী সফলভাবে তৈরি হয়েছে।");
+        event.currentTarget.reset();
+      } else {
+        await api.request(apiPaths.admin.rooms, {
+          method: "POST",
+          body: {
+            building_name: form.get("building_name"),
+            floor: form.get("floor"),
+            room_number: form.get("room_number"),
+            capacity: Number(form.get("capacity")),
+            rent_per_seat: Number(form.get("rent_per_seat")),
+            room_type: form.get("room_type"),
+          },
+        });
+        onNotice("নতুন কক্ষ সফলভাবে তৈরি হয়েছে।");
+        event.currentTarget.reset();
+      }
+    } catch (error) {
+      onNotice(
+        error instanceof Error ? error.message : "তথ্য সংরক্ষণ করা যায়নি।",
+        "error",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <>
       <div className="breadcrumbs">
@@ -482,11 +626,55 @@ function RecordFormPage({ role, type, isNew, onNotice, pathname }) {
         description={config.description}
       />
       <Card className="form-card">
-        <Notice>এই বিভাগের লাইভ create/update API এখন উপলভ্য নয়।</Notice>
-        <div className="empty-state">
-          <h3>ফর্ম API নির্ভরশীল</h3>
-          <p>Backend endpoint ও request schema পাওয়া গেলে এই ফর্ম লাইভভাবে চালু হবে।</p>
-        </div>
+        {isStudentForm || isRoomForm ? (
+          <form className="form-panel" onSubmit={submit}>
+            <div className="form-grid">
+              {isStudentForm ? (
+                <>
+                  <Field label="পূর্ণ নাম *" name="name" required placeholder="শিক্ষার্থীর নাম" />
+                  <Field label="রোল *" name="roll" type="number" min="1" required placeholder="রোল নম্বর" />
+                  <Field label="বিভাগ *" name="department" required placeholder="যেমন: CST" />
+                  <Field label="মোবাইল *" name="phone" required placeholder="০১XXXXXXXXX" />
+                  <Field label="অভিভাবকের নাম" name="guardian_name" placeholder="অভিভাবকের নাম" />
+                  <Field label="অভিভাবকের মোবাইল" name="guardian_phone" placeholder="মোবাইল নম্বর" />
+                  <Field label="ঠিকানা" name="address" placeholder="ঠিকানা" />
+                </>
+              ) : (
+                <>
+                  <Field label="হলের নাম *" name="building_name" required placeholder="যেমন: শহীদ মিনার হল" />
+                  <Field label="তলা *" name="floor" required placeholder="যেমন: ২" />
+                  <Field label="কক্ষ নম্বর *" name="room_number" required placeholder="যেমন: 201" />
+                  <Field label="ধারণক্ষমতা *" name="capacity" type="number" min="1" required placeholder="ধারণক্ষমতা" />
+                  <Field label="প্রতি আসন ভাড়া *" name="rent_per_seat" type="number" min="0" step="0.01" required placeholder="ভাড়া" />
+                  <SelectField label="কক্ষের ধরন *" name="room_type" required>
+                    <option value="">নির্বাচন করুন</option>
+                    <option value="Single">একক</option>
+                    <option value="Double">দ্বৈত</option>
+                    <option value="Dormitory">ডরমিটরি</option>
+                  </SelectField>
+                </>
+              )}
+            </div>
+            <div className="form-footer">
+              <span>লাইভ POST API</span>
+              <Button type="submit" disabled={submitting}>
+                {submitting ? "সংরক্ষণ হচ্ছে..." : isNew ? "তৈরি করুন" : "হালনাগাদ করুন"} <Icon name="chevron" size={15} />
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <>
+            <Notice>
+              {isNew
+                ? "এই বিভাগের create API backend OpenAPI-তে নেই।"
+                : "এই বিভাগের update API backend OpenAPI-তে নেই।"}
+            </Notice>
+            <div className="empty-state">
+              <h3>Backend API contract প্রয়োজন</h3>
+              <p>অনুমোদিত endpoint ও request schema না আসা পর্যন্ত কোনো পরিবর্তন পাঠানো হবে না।</p>
+            </div>
+          </>
+        )}
       </Card>
     </>
   );
@@ -494,9 +682,60 @@ function RecordFormPage({ role, type, isNew, onNotice, pathname }) {
 
 function RecordDetails({ role, type, id, onNotice }) {
   const config = sectionConfig[type];
-  const record = null;
+  const [record, setRecord] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [status, setStatus] = useState(record?.status || "Open");
+  const [status, setStatus] = useState("Pending");
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        if (role === "student" && type === "complaints") {
+          const response = await api.request(apiPaths.student.complaints);
+          const records = getListData(response, "Complaints");
+          const found = records.find((item) => String(item.id) === String(id));
+          if (active) {
+            setRecord(found || null);
+            setStatus(found?.status || "Pending");
+          }
+        } else if (role === "admin" && type === "complaints") {
+          const response = await api.request(apiPaths.admin.complaints);
+          const records = getListData(response, "Complaints");
+          const found = records.find((item) => String(item.id) === String(id));
+          if (active) {
+            setRecord(found || null);
+            setStatus(found?.status || "Pending");
+          }
+        } else if (role === "admin" && type === "students") {
+          const response = await api.request(apiPaths.admin.studentByRoll(id));
+          if (active) setRecord(getRecordData(response, "student"));
+        } else if (role === "admin" && type === "rooms") {
+          const response = await api.request(apiPaths.admin.rooms);
+          const records = getListData(response, "Rooms");
+          const found = records.find(
+            (item) =>
+              String(item.id ?? item.room_id ?? item.room_number) === String(id),
+          );
+          if (active) setRecord(found || null);
+        }
+      } catch (error) {
+        if (active)
+          onNotice(
+            error instanceof Error ? error.message : "তথ্য পাওয়া যায়নি।",
+            "error",
+          );
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, [role, type, id, onNotice]);
+
+  if (loading) return <Notice>লাইভ বিস্তারিত তথ্য আনা হচ্ছে...</Notice>;
   if (!record)
     return (
       <Card className="not-found">
@@ -507,18 +746,26 @@ function RecordDetails({ role, type, id, onNotice }) {
         </Button>
       </Card>
     );
-  const canEdit = role === "admin" && ["courses", "students"].includes(type);
+  const canEdit =
+    role === "admin" && ["courses", "students", "rooms"].includes(type);
   const canDelete = role === "admin" && type === "courses";
+  const recordTitle =
+    record.name ||
+    record.subject ||
+    record.room_number ||
+    record.roll ||
+    record.id ||
+    id;
   return (
     <>
       <div className="breadcrumbs">
         <AppLink href={`/${role}/${type}`}>{config.title}</AppLink>
         <Icon name="chevron" size={13} />
-        <span>{record.name || record.subject || record.id}</span>
+        <span>{recordTitle}</span>
       </div>
       <PageTitle
         eyebrow={config.title}
-        title={record.name || record.subject || record.id}
+        title={recordTitle}
         description={`${config.singular}র বিস্তারিত তথ্য।`}
         action={
           canEdit && (
@@ -528,7 +775,11 @@ function RecordDetails({ role, type, id, onNotice }) {
           )
         }
       />
-      <Notice>এই বিভাগের লাইভ detail এবং status update API যোগ হয়নি।</Notice>
+      {type === "complaints" ? (
+        <Notice tone="success">লাইভ অভিযোগ তথ্য ও অবস্থা সংযুক্ত আছে।</Notice>
+      ) : (
+        <Notice>এই বিভাগের লাইভ detail এবং status update API যোগ হয়নি।</Notice>
+      )}
       <div className="detail-grid">
         <Card className="detail-card">
           <div className="detail-card-heading">
@@ -542,7 +793,12 @@ function RecordDetails({ role, type, id, onNotice }) {
           </div>
           <dl className="detail-list">
             {Object.entries(record)
-              .filter(([key]) => key !== "id" && key !== "status")
+              .filter(
+                ([key]) =>
+                  key !== "id" &&
+                  key !== "status" &&
+                  !/(password|token|secret|credential)/i.test(key),
+              )
               .map(([key, value]) => (
                 <div key={key}>
                   <dt>
@@ -592,19 +848,48 @@ function RecordDetails({ role, type, id, onNotice }) {
                 <select
                   className="input"
                   value={status}
-                  onChange={(event) => {
+                  onChange={async (event) => {
+                    const nextStatus = event.target.value;
                     setStatus(event.target.value);
-                    onNotice(
-                      `অবস্থা “${statusLabel(event.target.value)}” হিসেবে দেখানো হচ্ছে। কোনো পরিবর্তন পাঠানো হয়নি।`,
-                    );
+                    if (role === "admin" && type === "complaints") {
+                      try {
+                        await api.request(apiPaths.admin.complaintStatus(id), {
+                          method: "PATCH",
+                          body: { status: nextStatus === "Resolved" ? "Resolved" : "Pending" },
+                        });
+                        onNotice("অভিযোগের অবস্থা আপডেট হয়েছে।");
+                      } catch (error) {
+                        setStatus(record?.status || "Pending");
+                        onNotice(
+                          error instanceof Error
+                            ? error.message
+                            : "অবস্থা আপডেট করা যায়নি।",
+                          "error",
+                        );
+                      }
+                    } else {
+                      onNotice(
+                        `অবস্থা “${statusLabel(nextStatus)}” হিসেবে দেখানো হচ্ছে। কোনো পরিবর্তন পাঠানো হয়নি।`,
+                        "info",
+                      );
+                    }
                   }}
                 >
-                  <option value="Open">নতুন</option>
-                  <option value="In progress">চলমান</option>
-                  <option value="Resolved">সমাধান হয়েছে</option>
-                  <option value="Pending">অপেক্ষমাণ</option>
+                  {type === "complaints" ? (
+                    <>
+                      <option value="Pending">অপেক্ষমাণ</option>
+                      <option value="Resolved">সমাধান হয়েছে</option>
+                    </>
+                  ) : (
+                    <>
+                      <option value="Open">নতুন</option>
+                      <option value="In progress">চলমান</option>
+                      <option value="Resolved">সমাধান হয়েছে</option>
+                      <option value="Pending">অপেক্ষমাণ</option>
                   <option value="Approved">অনুমোদিত</option>
                   <option value="Rejected">বাতিল</option>
+                    </>
+                  )}
                 </select>
               </label>
             )}
@@ -663,6 +948,37 @@ function RecordDetails({ role, type, id, onNotice }) {
 }
 
 function StudentRoom() {
+  const [room, setRoom] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const hasAssignedRoom = Boolean(
+    room?.room_number || room?.room_id || room?.id || room?.building_name,
+  );
+
+  useEffect(() => {
+    let active = true;
+    api
+      .request(apiPaths.student.room)
+      .then((response) => {
+        if (active) setRoom(getRecordData(response, "room"));
+      })
+      .catch((error) => {
+        if (active) {
+          setLoadError(
+            error instanceof ApiError
+              ? error.message
+              : "কক্ষের তথ্য পাওয়া যায়নি।",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <>
       <PageTitle
@@ -670,9 +986,8 @@ function StudentRoom() {
         title="আমার কক্ষ"
         description="হলে আপনার থাকার জায়গার প্রয়োজনীয় তথ্য।"
       />
-      <Notice>
-        কক্ষ বরাদ্দের লাইভ API contract এখন backend OpenAPI-তে নেই।
-      </Notice>
+      {loading && <Notice>লাইভ কক্ষ তথ্য আনা হচ্ছে...</Notice>}
+      {loadError && <Notice tone="error">{loadError}</Notice>}
       <div className="room-detail-layout">
         <Card className="room-feature">
           <div className="room-illustration">
@@ -692,10 +1007,16 @@ function StudentRoom() {
           <div className="room-info">
             <div>
               <p className="eyebrow">আপনার কক্ষ</p>
-              <h2>তথ্য অনুপস্থিত</h2>
-              <p>কক্ষ বরাদ্দ API প্রয়োজন</p>
+              <h2>{room?.room_number ? `কক্ষ ${room.room_number}` : "তথ্য অনুপস্থিত"}</h2>
+              <p>{room?.building_name || room?.block || "কক্ষ বরাদ্দ API থেকে তথ্য দেখানো হবে"}</p>
             </div>
-            <Badge tone="neutral">লাইভ নয়</Badge>
+            <Badge tone={hasAssignedRoom ? "green" : "neutral"}>
+              {hasAssignedRoom
+                ? "বরাদ্দকৃত"
+                : loadError
+                  ? "তথ্য পাওয়া যায়নি"
+                  : "বরাদ্দ নেই"}
+            </Badge>
           </div>
         </Card>
         <Card className="room-facts">
@@ -704,19 +1025,19 @@ function StudentRoom() {
           <dl className="detail-list">
             <div>
               <dt>হল</dt>
-              <dd>শহীদ মিনার হল</dd>
+              <dd>{room?.building_name || room?.block || "—"}</dd>
             </div>
             <div>
               <dt>কক্ষ নম্বর</dt>
-              <dd>—</dd>
+              <dd>{room?.room_number || "—"}</dd>
             </div>
             <div>
               <dt>তলা</dt>
-              <dd>—</dd>
+              <dd>{room?.floor || "—"}</dd>
             </div>
             <div>
               <dt>কক্ষের ধরন</dt>
-              <dd>—</dd>
+              <dd>{room?.room_type || "—"}</dd>
             </div>
             <div>
               <dt>রুমমেট</dt>
@@ -734,6 +1055,17 @@ function StudentRoom() {
 }
 
 function FeedbackConfirmation({ role }) {
+  const submitted = useSearchParams().get("submitted") === "1";
+  if (!submitted) {
+    return (
+      <Card className="not-found">
+        <h2>কোনো মতামত জমার নিশ্চিত তথ্য নেই</h2>
+        <p>মতামত জমা দিয়ে সফল বার্তা পাওয়ার পর এই পৃষ্ঠা দেখুন।</p>
+        <Button href="/student/feedback/new">মতামত জমা দিন</Button>
+      </Card>
+    );
+  }
+
   return (
     <Card className="confirmation-card">
       <span className="confirmation-icon">
@@ -742,7 +1074,7 @@ function FeedbackConfirmation({ role }) {
       <p className="eyebrow">মতামত জানানোর জন্য ধন্যবাদ</p>
       <h2>আপনার মতামতেই হল হবে আরও ভালো।</h2>
       <p>
-        মতামত জমা দেওয়ার লাইভ API এখনো backend contract-এ নেই।
+        আপনার মতামত গ্রহণ করা হয়েছে। আগের মতামতের তালিকা দেখাতে আলাদা backend endpoint প্রয়োজন।
       </p>
       <div className="confirmation-actions">
         <Button href="/student" variant="outline">
@@ -826,49 +1158,56 @@ function PageContent({ pathname, onNotice, onFeedbackComplete }) {
   const parts = pathname.split("/").filter(Boolean);
   const role =
     parts[0] === "admin" ? "admin" : parts[0] === "student" ? "student" : null;
-  const page = parts[1] || "dashboard";
+  const page =
+    parts[1] === "all-students" ? "students" : parts[1] || "dashboard";
   const [liveStudents, setLiveStudents] = useState([]);
   const [liveRooms, setLiveRooms] = useState([]);
   const [liveProfile, setLiveProfile] = useState(null);
   const [liveProfileError, setLiveProfileError] = useState("");
+  const [dashboardLoading, setDashboardLoading] = useState(true);
+  const [dashboardError, setDashboardError] = useState("");
+  const [studentProfileLoading, setStudentProfileLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     async function loadDashboardData() {
-      if (role === "admin") {
+      if (role === "admin" && page === "dashboard") {
         try {
           const [studentsResponse, roomsResponse] = await Promise.all([
-            api.request("/students"),
-            api.request("/rooms"),
+            api.request(apiPaths.admin.students),
+            api.request(apiPaths.admin.rooms),
           ]);
           if (!active) return;
-          setLiveStudents(Array.isArray(studentsResponse) ? studentsResponse : []);
-          setLiveRooms(
-            Array.isArray(roomsResponse)
-              ? roomsResponse
-              : Array.isArray(roomsResponse?.data)
-                ? roomsResponse.data
-                : [],
-          );
-        } catch {
+          setLiveStudents(getListData(studentsResponse, "Students"));
+          setLiveRooms(getListData(roomsResponse, "Rooms"));
+          setDashboardError("");
+        } catch (error) {
           if (!active) return;
           setLiveStudents([]);
           setLiveRooms([]);
+          setDashboardError(
+            error instanceof Error
+              ? error.message
+              : "ড্যাশবোর্ডের লাইভ তথ্য আনা যায়নি।",
+          );
+        } finally {
+          if (active) setDashboardLoading(false);
         }
-      } else if (role === "student") {
+      } else if (role === "student" && page === "dashboard") {
+        setStudentProfileLoading(true);
         try {
-          const response = await api.request("/profile");
-          if (active) {
-            setLiveProfile(response?.profile ?? response?.data ?? response);
-          }
+          const response = await api.request(apiPaths.student.profile);
+          if (active) setLiveProfile(getRecordData(response, "profile"));
         } catch (error) {
           if (active) {
             setLiveProfileError(
-              error instanceof ApiError
+              error instanceof Error
                 ? error.message
                 : "লাইভ profile তথ্য পাওয়া যায়নি।",
             );
           }
+        } finally {
+          if (active) setStudentProfileLoading(false);
         }
       }
     }
@@ -876,7 +1215,7 @@ function PageContent({ pathname, onNotice, onFeedbackComplete }) {
     return () => {
       active = false;
     };
-  }, [role]);
+  }, [role, page]);
 
   if (parts[0] === "auth") {
     return (
@@ -900,11 +1239,14 @@ function PageContent({ pathname, onNotice, onFeedbackComplete }) {
         students={liveStudents}
         rooms={liveRooms}
         DataTableComponent={DataTable}
+        loading={dashboardLoading}
+        error={dashboardError}
       />
     ) : (
       <StudentDashboard
         profile={liveProfile}
         profileError={liveProfileError}
+        loading={studentProfileLoading}
       />
     );
   if (role === "admin" && page === "profile")
@@ -930,14 +1272,10 @@ function PageContent({ pathname, onNotice, onFeedbackComplete }) {
           title="হলকে মতামত জানান"
           description="কোন বিষয়টি ভালো লাগছে, আর কী আরও ভালো হতে পারে—জানান।"
         />
-        <Notice>
-          মতামত জমা ও দেখার লাইভ API backend contract-এ এখনো নেই।
-        </Notice>
         <Card className="form-card">
           <FormPanel
             title="আপনার মতামত"
             fields={[
-              ["মতামতের শিরোনাম", "subject", "text"],
               ["রেটিং", "rating", "select"],
               ["আপনার কথা", "description", "textarea"],
             ]}
@@ -947,9 +1285,6 @@ function PageContent({ pathname, onNotice, onFeedbackComplete }) {
             type="feedback"
           />
         </Card>
-        <Button href="/student/feedback/confirmation" variant="text">
-          জমার অবস্থার বার্তা <Icon name="arrow" size={14} />
-        </Button>
       </>
     );
   if (role === "student" && page === "feedback")
@@ -988,15 +1323,10 @@ function PageContent({ pathname, onNotice, onFeedbackComplete }) {
           title="সমস্যার কথা জানান"
           description="হলের কোন বিষয়ে সহায়তা প্রয়োজন, প্রশাসনকে জানান।"
         />
-        <Notice>
-          অভিযোগ দেখার ও জমা দেওয়ার লাইভ API backend contract-এ এখনো নেই।
-        </Notice>
         <Card className="form-card">
           <FormPanel
             title="সমস্যার বিবরণ"
             fields={[
-              ["বিষয়", "subject", "text"],
-              ["ধরন", "category", "select"],
               ["কী সমস্যা হচ্ছে?", "description", "textarea"],
             ]}
             submitLabel="অনুরোধ পাঠান"
@@ -1017,6 +1347,7 @@ function PageContent({ pathname, onNotice, onFeedbackComplete }) {
   if (role === "student" && page === "complaints" && parts.length > 2)
     return (
       <RecordDetails
+        key={`student-${parts[2]}`}
         role={role}
         type="complaints"
         id={parts[2]}
@@ -1032,13 +1363,13 @@ function PageContent({ pathname, onNotice, onFeedbackComplete }) {
           role={role}
           type={page}
           isNew={parts[2] === "new"}
-          pathname={pathname}
           onNotice={onNotice}
         />
       );
     if (parts[2])
       return (
         <RecordDetails
+          key={`admin-${page}-${parts[2]}`}
           role={role}
           type={page}
           id={parts[2]}
@@ -1062,9 +1393,19 @@ function PageContent({ pathname, onNotice, onFeedbackComplete }) {
 export default function HostelAppShell() {
   const pathname = usePathname();
   const router = useRouter();
-  const [noticeState, setNoticeState] = useState({ pathname: "", message: "" });
+  const [noticeState, setNoticeState] = useState({
+    pathname: "",
+    message: "",
+    tone: "info",
+  });
   const notice = noticeState.pathname === pathname ? noticeState.message : "";
-  const setNotice = (message) => setNoticeState({ pathname, message });
+  const noticeTone =
+    noticeState.pathname === pathname ? noticeState.tone : "info";
+  const setNotice = useCallback(
+    (message, tone = "success") =>
+      setNoticeState({ pathname, message, tone }),
+    [pathname],
+  );
   const isPublic =
     pathname === "/" ||
     pathname.startsWith("/auth/") ||
@@ -1090,17 +1431,26 @@ export default function HostelAppShell() {
         type={type || "login"}
         role={role}
         notice={notice}
+        noticeTone={noticeTone}
         setNotice={setNotice}
       />
     );
   }
   const role = pathname.startsWith("/admin") ? "admin" : "student";
   return (
-    <PortalLayout pathname={pathname} role={role} notice={notice}>
+    <PortalLayout
+      pathname={pathname}
+      role={role}
+      notice={notice}
+      noticeTone={noticeTone}
+    >
       <PageContent
+        key={pathname}
         pathname={pathname}
         onNotice={setNotice}
-        onFeedbackComplete={() => router.push("/student/feedback/confirmation")}
+        onFeedbackComplete={() =>
+          router.push("/student/feedback/confirmation?submitted=1")
+        }
       />
     </PortalLayout>
   );

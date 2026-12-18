@@ -1,4 +1,4 @@
-import { AppLink, PageTitle } from "@/components/portal/shared";
+import { AppLink, Notice, PageTitle } from "@/components/portal/shared";
 import { Badge, Button, Card, Icon } from "@/components/ui";
 
 function StatCard({ label, value, note, icon, tone }) {
@@ -16,7 +16,14 @@ function StatCard({ label, value, note, icon, tone }) {
   );
 }
 
-export function AdminDashboard({ students = [], rooms = [], DataTableComponent }) {
+export function AdminDashboard({
+  students = [],
+  rooms = [],
+  DataTableComponent,
+  loading = false,
+  error = "",
+}) {
+  const hasData = !loading && !error;
   const occupiedRooms = rooms.filter((room) => room.status === "Occupied").length;
   const availableRooms = rooms.filter((room) =>
     ["Available", "available"].includes(room.status),
@@ -46,31 +53,33 @@ export function AdminDashboard({ students = [], rooms = [], DataTableComponent }
           </Button>
         }
       />
+      {loading && <Notice>ড্যাশবোর্ডের লাইভ তথ্য আনা হচ্ছে...</Notice>}
+      {error && <Notice>{error}</Notice>}
       <div className="stats-grid">
         <StatCard
           label="মোট শিক্ষার্থী"
-          value={String(students.length)}
+          value={hasData ? String(students.length) : "—"}
           note="লাইভ student API"
           icon="people"
           tone="sage"
         />
         <StatCard
           label="মোট কক্ষ"
-          value={String(rooms.length)}
-          note={`${totalCapacity}টি আসন`}
+          value={hasData ? String(rooms.length) : "—"}
+          note={hasData ? `${totalCapacity}টি আসন` : "লাইভ তথ্য নেই"}
           icon="bed"
           tone="peach"
         />
         <StatCard
           label="খালি কক্ষ"
-          value={String(availableRooms)}
+          value={hasData ? String(availableRooms) : "—"}
           note="বর্তমান availability"
           icon="check"
           tone="lavender"
         />
         <StatCard
           label="পূর্ণ কক্ষ"
-          value={String(occupiedRooms)}
+          value={hasData ? String(occupiedRooms) : "—"}
           note="লাইভ room status"
           icon="clipboard"
           tone="blue"
@@ -86,10 +95,10 @@ export function AdminDashboard({ students = [], rooms = [], DataTableComponent }
             </div>
           </div>
           <div className="occupancy-numbers">
-            <strong>{rooms.length}</strong>
+            <strong>{hasData ? rooms.length : "—"}</strong>
             <div>
-              <Badge tone="green">{availableRooms}টি খালি</Badge>
-              <small>মোট {totalCapacity}টি আসন</small>
+              <Badge tone="green">{hasData ? `${availableRooms}টি খালি` : "তথ্য নেই"}</Badge>
+              <small>{hasData ? `মোট ${totalCapacity}টি আসন` : "লাইভ তথ্য লোড হয়নি"}</small>
             </div>
           </div>
           <div className="attention-list">
@@ -160,8 +169,18 @@ export function AdminDashboard({ students = [], rooms = [], DataTableComponent }
           />
         ) : (
           <div className="empty-state">
-            <h3>কোনো শিক্ষার্থী পাওয়া যায়নি</h3>
-            <p>Backend থেকে লাইভ student data না এলে এখানে তথ্য দেখাবে না।</p>
+            <h3>
+              {loading
+                ? "তথ্য আনা হচ্ছে..."
+                : error
+                  ? "তথ্য লোড করা যায়নি"
+                  : "কোনো শিক্ষার্থী পাওয়া যায়নি"}
+            </h3>
+            <p>
+              {error
+                ? "Backend সংযোগ ও লগইন অনুমতি যাচাই করুন।"
+                : "লাইভ API থেকে শিক্ষার্থীর তথ্য এলে এখানে দেখা যাবে।"}
+            </p>
           </div>
         )}
       </Card>
@@ -169,7 +188,11 @@ export function AdminDashboard({ students = [], rooms = [], DataTableComponent }
   );
 }
 
-export function StudentDashboard({ profile = null, profileError = "" }) {
+export function StudentDashboard({
+  profile = null,
+  profileError = "",
+  loading = false,
+}) {
   const name = profile?.name || "শিক্ষার্থী";
   const roll = profile?.roll;
   const department = profile?.department;
@@ -212,7 +235,15 @@ export function StudentDashboard({ profile = null, profileError = "" }) {
         />
         <StatCard
           label="অ্যাকাউন্ট"
-          value={profile?.is_active === false ? "নিষ্ক্রিয়" : profile ? "সক্রিয়" : "লগইন প্রয়োজন"}
+          value={
+            profile?.is_active === false
+              ? "নিষ্ক্রিয়"
+              : profile?.is_active === true
+                ? "সক্রিয়"
+                : loading
+                  ? "লোড হচ্ছে"
+                  : "—"
+          }
           note="লাইভ profile status"
           icon="people"
           tone="peach"
@@ -249,6 +280,16 @@ export function StudentDashboard({ profile = null, profileError = "" }) {
           <AppLink href="/student/room" className="quick-link">
             <span className="quick-link-icon peach-icon"><Icon name="bed" size={17} /></span>
             <span><strong>আমার কক্ষ</strong><small>Assignment API প্রয়োজন</small></span>
+            <Icon name="chevron" size={16} />
+          </AppLink>
+          <AppLink href="/student/complaints/new" className="quick-link">
+            <span className="quick-link-icon peach-icon"><Icon name="message" size={17} /></span>
+            <span><strong>অভিযোগ জানান</strong><small>সমস্যার অনুরোধ জমা দিন</small></span>
+            <Icon name="chevron" size={16} />
+          </AppLink>
+          <AppLink href="/student/feedback/new" className="quick-link">
+            <span className="quick-link-icon sage-icon"><Icon name="star" size={17} /></span>
+            <span><strong>মতামত দিন</strong><small>হলসেবা নিয়ে আপনার কথা জানান</small></span>
             <Icon name="chevron" size={16} />
           </AppLink>
         </Card>

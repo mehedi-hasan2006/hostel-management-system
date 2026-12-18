@@ -4,17 +4,17 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import PortalLayout from "@/components/portal/portal-layout";
 import { Notice, PageTitle } from "@/components/portal/shared";
-import { Button, Card, Icon, SelectField } from "@/components/ui";
+import { Button, Card, Icon } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
+import { apiPaths } from "@/lib/api-contract";
 
 const initialValues = {
   roomNumber: "",
-  block: "",
+  buildingName: "",
   floor: "",
-  capacity: "2",
+  capacity: "",
   rentPerSeat: "",
-  roomType: "শেয়ার্ড",
-  status: "Available",
+  roomType: "",
 };
 
 function getFieldErrors(error) {
@@ -23,7 +23,17 @@ function getFieldErrors(error) {
 
   if (Array.isArray(source)) {
     return source.reduce((result, item) => {
-      if (item?.field) result[item.field] = item.message || "সঠিক তথ্য দিন।";
+      const field = item?.field ?? item?.loc?.at(-1);
+      if (field) {
+        const fieldName =
+          {
+            building_name: "buildingName",
+            room_number: "roomNumber",
+            rent_per_seat: "rentPerSeat",
+            room_type: "roomType",
+          }[field] || field;
+        result[fieldName] = item.message || item.msg || "সঠিক তথ্য দিন।";
+      }
       return result;
     }, {});
   }
@@ -32,6 +42,7 @@ function getFieldErrors(error) {
     return Object.entries(source).reduce((result, [key, value]) => {
       const fieldName =
         {
+          building_name: "buildingName",
           room_number: "roomNumber",
           rent_per_seat: "rentPerSeat",
           room_type: "roomType",
@@ -65,28 +76,27 @@ export default function NewRoomAdd() {
     if (!values.roomNumber.trim()) {
       nextErrors.roomNumber = "কক্ষ নম্বর লিখুন।";
     }
-    if (!values.block.trim()) {
-      nextErrors.block = "হলের নাম বা বিল্ডিং লিখুন।";
+    if (!values.buildingName.trim()) {
+      nextErrors.buildingName = "হল বা বিল্ডিংয়ের নাম লিখুন।";
     }
-    if (
-      values.floor &&
-      (!Number.isInteger(Number(values.floor)) || Number(values.floor) < 0)
-    ) {
-      nextErrors.floor = "তলা একটি সঠিক সংখ্যা হতে হবে।";
+    if (!values.floor.trim()) {
+      nextErrors.floor = "তলার তথ্য লিখুন।";
     }
     if (
       !Number.isInteger(Number(values.capacity)) ||
-      Number(values.capacity) < 1 ||
-      Number(values.capacity) > 12
+      Number(values.capacity) < 1
     ) {
-      nextErrors.capacity = "ধারণক্ষমতা ১ থেকে ১২-এর মধ্যে হতে হবে।";
+      nextErrors.capacity = "ধারণক্ষমতা ১ বা তার বেশি পূর্ণসংখ্যা হতে হবে।";
     }
     if (
       !values.rentPerSeat.trim() ||
       !Number.isFinite(Number(values.rentPerSeat)) ||
-      Number(values.rentPerSeat) <= 0
+      Number(values.rentPerSeat) < 0
     ) {
-      nextErrors.rentPerSeat = "প্রতি আসনের ভাড়া একটি ধনাত্মক সংখ্যা হতে হবে।";
+      nextErrors.rentPerSeat = "প্রতি আসনের ভাড়া শূন্য বা তার বেশি হতে হবে।";
+    }
+    if (!values.roomType.trim()) {
+      nextErrors.roomType = "কক্ষের ধরন লিখুন।";
     }
     return nextErrors;
   }
@@ -106,17 +116,15 @@ export default function NewRoomAdd() {
     setSubmitting(true);
     try {
       const payload = {
+        building_name: values.buildingName.trim(),
+        floor: values.floor.trim(),
         room_number: values.roomNumber.trim(),
-        block: values.block.trim(),
-        floor: values.floor ? Number(values.floor) : null,
         capacity: Number(values.capacity),
         rent_per_seat: Number(values.rentPerSeat),
-        room_type: values.roomType,
-        status: values.status,
+        room_type: values.roomType.trim(),
       };
 
-      //  POST /rooms creates a room.
-      const created = await api.request("/admin/rooms", {
+      const created = await api.request(apiPaths.admin.rooms, {
         method: "POST",
         body: payload,
       });
@@ -139,8 +147,6 @@ export default function NewRoomAdd() {
           setServerError("আপনার সেশন শেষ হয়ে গেছে। আবার লগইন করুন।");
         } else if (error.status === 403) {
           setServerError("নতুন কক্ষ যোগ করার অনুমতি আপনার নেই।");
-        } else if (error.status === 409) {
-          setServerError("একই নাম বা নম্বরের কক্ষ আগে থেকেই থাকতে পারে।");
         } else if (error.status === 422) {
           setServerError("সার্ভার জমা দেওয়া তথ্য গ্রহণ করেনি। নিচের ভুলগুলো সংশোধন করুন।");
           setErrors((current) => ({ ...current, ...getFieldErrors(error) }));
@@ -173,11 +179,11 @@ export default function NewRoomAdd() {
       />
 
       <Card className="form-card">
-        {serverError && <Notice>{serverError}</Notice>}
+        {serverError && <Notice tone="error">{serverError}</Notice>}
         {successMessage && <Notice tone="success">{successMessage}</Notice>}
 
         <div className="form-panel-heading">
-          <h2>কক্ষের প্রয়োজনীয় তথ্য</h2>
+          <h2>API contract অনুযায়ী কক্ষের তথ্য</h2>
           <p>* চিহ্নিত ঘরগুলো পূরণ করা আবশ্যক।</p>
         </div>
 
@@ -205,27 +211,25 @@ export default function NewRoomAdd() {
               <span>হল / বিল্ডিং *</span>
               <input
                 className="input"
-                name="block"
-                value={values.block}
+                name="buildingName"
+                value={values.buildingName}
                 onChange={updateValue}
                 placeholder="যেমন: শহীদ মিনার হল"
-                aria-invalid={Boolean(errors.block)}
-                aria-describedby={errors.block ? "block-error" : undefined}
+                aria-invalid={Boolean(errors.buildingName)}
+                aria-describedby={errors.buildingName ? "buildingName-error" : undefined}
               />
-              {errors.block && (
-                <small className="field-error" id="block-error">
-                  {errors.block}
+              {errors.buildingName && (
+                <small className="field-error" id="buildingName-error">
+                  {errors.buildingName}
                 </small>
               )}
             </label>
 
             <label className="field">
-              <span>তলা</span>
+              <span>তলা *</span>
               <input
                 className="input"
                 name="floor"
-                type="number"
-                min="0"
                 value={values.floor}
                 onChange={updateValue}
                 placeholder="যেমন: ২"
@@ -246,7 +250,6 @@ export default function NewRoomAdd() {
                 name="capacity"
                 type="number"
                 min="1"
-                max="12"
                 value={values.capacity}
                 onChange={updateValue}
                 aria-invalid={Boolean(errors.capacity)}
@@ -265,8 +268,8 @@ export default function NewRoomAdd() {
                 className="input"
                 name="rentPerSeat"
                 type="number"
-                min="1"
-                step="1"
+                min="0"
+                step="0.01"
                 value={values.rentPerSeat}
                 onChange={updateValue}
                 placeholder="যেমন: ৪৫০০"
@@ -282,27 +285,23 @@ export default function NewRoomAdd() {
               )}
             </label>
 
-            <SelectField
-              label="কক্ষের ধরন"
-              name="roomType"
-              value={values.roomType}
-              onChange={updateValue}
-            >
-              <option value="শেয়ার্ড">শেয়ার্ড</option>
-              <option value="সিঙ্গেল">সিঙ্গেল</option>
-              <option value="ডর্মিটরি">ডর্মিটরি</option>
-            </SelectField>
-
-            <SelectField
-              label="প্রাথমিক অবস্থা"
-              name="status"
-              value={values.status}
-              onChange={updateValue}
-            >
-              <option value="Available">খালি</option>
-              <option value="Occupied">পূর্ণ</option>
-              <option value="Maintenance">রক্ষণাবেক্ষণে</option>
-            </SelectField>
+            <label className="field">
+              <span>কক্ষের ধরন *</span>
+              <input
+                className="input"
+                name="roomType"
+                value={values.roomType}
+                onChange={updateValue}
+                placeholder="Backend-এর গ্রহণযোগ্য কক্ষের ধরন"
+                aria-invalid={Boolean(errors.roomType)}
+                aria-describedby={errors.roomType ? "roomType-error" : undefined}
+              />
+              {errors.roomType && (
+                <small className="field-error" id="roomType-error">
+                  {errors.roomType}
+                </small>
+              )}
+            </label>
           </div>
 
           <div className="form-footer">

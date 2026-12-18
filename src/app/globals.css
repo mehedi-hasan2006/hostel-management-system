@@ -173,6 +173,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .notice-success { margin-bottom: 17px; border-color: #d8ead8; background: #edf7ec; color: #376849; }
 .notice-info { margin: 12px 0 18px; }
 .notice-info:before { border-radius: 2px; background: #89a591; }
+.notice-error { border-color: #f0caca; background: #fff0ef; color: #8d2929; }
+.notice-error:before { border-radius: 2px; background: #c53742; }
 
 /* Admin and student workspaces */
 .portal { min-height: 100vh; display: flex; background: #f7f8f5; }

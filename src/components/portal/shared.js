@@ -47,7 +47,14 @@ export function AppLink({ href, children, className = "" }) {
 }
 
 export function Notice({ children, tone = "info" }) {
-  return <div className={`notice notice-${tone}`} role="status">{children}</div>;
+  return (
+    <div
+      className={`notice notice-${tone}`}
+      role={tone === "error" ? "alert" : "status"}
+    >
+      {children}
+    </div>
+  );
 }
 
 export function PageTitle({ eyebrow, title, description, action }) {
